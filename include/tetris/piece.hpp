@@ -1,7 +1,7 @@
 #pragma once
 
 namespace tetris {
-    constexpr int PIECE_SIZE = 4;
+    constexpr int PIECE_SIZE = 3;
 
     enum class PieceType {
         I, O, T, S, Z, J, L
@@ -9,7 +9,7 @@ namespace tetris {
 
     struct Piece {
         PieceType type;
-        int shape[PIECE_SIZE][PIECE_SIZE];
+        bool shape[PIECE_SIZE][PIECE_SIZE];
         int x = 0;
         int y = 0;
     };
