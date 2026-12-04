@@ -11,24 +11,23 @@ namespace tetris
         Uninitialized,
         Running,
         Paused,
+        GameOver,
         Quitted
     };
 
     struct Game
     {
-        Board Board;
+        Board board;
         Piece curr_piece;
         Piece next_piece;
 
         int score = 0;
         int lines_cleared = 0;
 
-        GameState state;
+        GameState state = GameState::Uninitialized;
     };
 
     void initialize_game(Game &game);
-
-    void spawn_piece(Game &game);
 
     void handle_input(Game &game, InputAction action);
 

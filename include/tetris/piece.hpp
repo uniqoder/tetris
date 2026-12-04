@@ -4,7 +4,7 @@ namespace tetris
 {
     constexpr int PIECE_SIZE = 3;
 
-    enum class PieceType
+    enum PieceType
     {
         I,
         O,
@@ -23,7 +23,7 @@ namespace tetris
         int y = 0;
     };
 
-    Piece create_piece(PieceType type);
+    Piece create_piece(PieceType type, int x = 0, int y = 0);
 
     void rotate_piece(Piece &piece);
 

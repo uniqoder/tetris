@@ -7,9 +7,9 @@ namespace tetris
         None,
         MoveLeft,
         MoveRight,
-        SoftDrop,
+        SpeedUp,
         Rotate,
-        HardDrop,
+        Drop,
         Quit
     };
 

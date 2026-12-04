@@ -27,9 +27,9 @@ namespace tetris
         case 'w':
             return InputAction::Rotate;
         case 's':
-            return InputAction::SoftDrop;
+            return InputAction::SpeedUp;
         case ' ':
-            return InputAction::HardDrop;
+            return InputAction::Drop;
         case 'x':
             return InputAction::Quit;
         default:

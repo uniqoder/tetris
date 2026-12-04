@@ -56,10 +56,12 @@ namespace tetris
         }
     }
 
-    Piece create_piece(PieceType type)
+    Piece create_piece(PieceType type, int x, int y)
     {
         Piece piece;
         piece.type = type;
+        piece.x = x;
+        piece.y = y;
 
         switch (piece.type)
         {
@@ -117,7 +119,7 @@ namespace tetris
 
     void move_piece(Piece &piece, int dx, int dy)
     {
-        piece.x = dx;
-        piece.y = dy;
+        piece.x += dx;
+        piece.y += dy;
     }
 } // namespace tetris
