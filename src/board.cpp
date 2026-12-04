@@ -13,13 +13,14 @@ namespace tetris
             {
                 int b_row = piece.y + row;
                 int b_col = piece.x + col;
+                int b_idx = b_row * board.height + b_col;
 
                 if (b_row < 0 || b_row >= board.height || b_col < 0 || b_col >= board.width)
                 {
-                    return false;
+                    if (board.cells[b_idx] == 1)
+                        return false;
+                    continue;
                 }
-
-                int b_idx = b_row * board.height + b_col;
 
                 if (piece.shape[row][col] == 1 && board.cells[b_idx] == 1)
                 {

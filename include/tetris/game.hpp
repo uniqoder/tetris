@@ -27,7 +27,7 @@ namespace tetris
         GameState state = GameState::Uninitialized;
     };
 
-    void initialize_game(Game &game);
+    void initialize_game(Game &game, int width, int height);
 
     void handle_input(Game &game, InputAction action);
 
