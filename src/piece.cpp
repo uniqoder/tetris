@@ -2,58 +2,62 @@
 
 namespace tetris
 {
-    constexpr bool SHAPE_I[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_I[PIECE_SIZE][PIECE_SIZE] = {
         {0, 1, 0},
         {0, 1, 0},
         {0, 1, 0},
     };
 
-    constexpr bool SHAPE_O[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_O[PIECE_SIZE][PIECE_SIZE] = {
         {1, 1, 1},
         {1, 0, 1},
         {1, 1, 1},
     };
 
-    constexpr bool SHAPE_T[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_T[PIECE_SIZE][PIECE_SIZE] = {
         {1, 1, 1},
         {0, 1, 0},
         {0, 1, 0},
     };
 
-    constexpr bool SHAPE_S[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_S[PIECE_SIZE][PIECE_SIZE] = {
         {0, 1, 1},
         {0, 1, 0},
         {1, 1, 0},
     };
 
-    constexpr bool SHAPE_Z[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_Z[PIECE_SIZE][PIECE_SIZE] = {
         {1, 1, 0},
         {0, 1, 0},
         {0, 1, 1},
     };
 
-    constexpr bool SHAPE_L[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_L[PIECE_SIZE][PIECE_SIZE] = {
         {0, 1, 0},
         {0, 1, 0},
         {0, 1, 1},
     };
 
-    constexpr bool SHAPE_J[PIECE_SIZE][PIECE_SIZE] = {
+    constexpr char SHAPE_J[PIECE_SIZE][PIECE_SIZE] = {
         {0, 1, 0},
         {0, 1, 0},
         {1, 1, 0},
     };
 
     // Helper
-    void copy_piece_shape(bool to[PIECE_SIZE][PIECE_SIZE], const bool from[PIECE_SIZE][PIECE_SIZE]) {
-        for (int row = 0; row < PIECE_SIZE; row++) {
-            for (int col = 0; col < PIECE_SIZE; col++) {
+    void copy_piece_shape(char to[PIECE_SIZE][PIECE_SIZE], const char from[PIECE_SIZE][PIECE_SIZE])
+    {
+        for (int row = 0; row < PIECE_SIZE; row++)
+        {
+            for (int col = 0; col < PIECE_SIZE; col++)
+            {
                 to[row][col] = from[row][col];
             }
         }
     }
 
-    Piece create_piece(PieceType type) {
+    Piece create_piece(PieceType type)
+    {
         Piece piece;
         piece.type = type;
 
@@ -84,10 +88,13 @@ namespace tetris
         }
     }
 
-    void rotate_piece(Piece& piece) {
+    void rotate_piece(Piece &piece)
+    {
         // Transpose
-        for (int row = 0; row < PIECE_SIZE; row++) {
-            for (int col = 0; col < PIECE_SIZE; col++) {
+        for (int row = 0; row < PIECE_SIZE; row++)
+        {
+            for (int col = 0; col < PIECE_SIZE; col++)
+            {
                 int temp = piece.shape[row][col];
                 piece.shape[row][col] = piece.shape[col][row];
                 piece.shape[col][row] = temp;
@@ -95,8 +102,10 @@ namespace tetris
         }
 
         // Reverse each row
-        for (int row = 0; row < PIECE_SIZE; row++) {
-            for (int col = 0; col < PIECE_SIZE; col++) {
+        for (int row = 0; row < PIECE_SIZE; row++)
+        {
+            for (int col = 0; col < PIECE_SIZE; col++)
+            {
                 int temp = piece.shape[row][col];
                 piece.shape[row][col] = piece.shape[row][PIECE_SIZE - 1 - col];
                 piece.shape[row][PIECE_SIZE - 1 - col] = temp;
@@ -104,7 +113,8 @@ namespace tetris
         }
     }
 
-    void move_piece(Piece& piece, int dx, int dy) {
+    void move_piece(Piece &piece, int dx, int dy)
+    {
         piece.x = dx;
         piece.y = dy;
     }

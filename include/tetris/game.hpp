@@ -4,12 +4,18 @@
 #include "board.hpp"
 #include "input.hpp"
 
-namespace tetris {
-    enum class GameState {
-        Uninitialized, Running, Paused, Quitted
+namespace tetris
+{
+    enum class GameState
+    {
+        Uninitialized,
+        Running,
+        Paused,
+        Quitted
     };
 
-    struct Game {
+    struct Game
+    {
         Board Board;
         Piece curr_piece;
         Piece next_piece;
@@ -20,11 +26,11 @@ namespace tetris {
         GameState state;
     };
 
-    void initialize_game(Game& game);
+    void initialize_game(Game &game);
 
-    void spawn_piece(Game& game);
+    void spawn_piece(Game &game);
 
-    void handle_input(Game& game, InputAction action);
+    void handle_input(Game &game, InputAction action);
 
-    void update_game(Game& game);
+    void update_game(Game &game);
 }

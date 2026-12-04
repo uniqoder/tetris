@@ -1,7 +1,9 @@
 #pragma once
 
-namespace tetris {
-    enum class InputAction {
+namespace tetris
+{
+    enum class InputAction
+    {
         None,
         MoveLeft,
         MoveRight,

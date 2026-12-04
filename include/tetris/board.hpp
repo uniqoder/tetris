@@ -1,14 +1,14 @@
 #pragma once
 
 #include <vector>
-#include "piece.hpp"
+#include "tetris/piece.hpp"
 
 namespace tetris
 {
     struct Board {
         unsigned int width;
         unsigned int height;
-        std::vector<bool> cells;
+        std::vector<char> cells;
     };
 
     bool can_place(const Board& board, const Piece& piece);
