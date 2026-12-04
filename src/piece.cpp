@@ -1,4 +1,4 @@
-#include "piece.hpp"
+#include "tetris/piece.hpp"
 
 namespace tetris
 {
@@ -86,6 +86,8 @@ namespace tetris
         default:
             break;
         }
+
+        return piece;
     }
 
     void rotate_piece(Piece &piece)

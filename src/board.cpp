@@ -1,6 +1,8 @@
 #include "tetris/piece.hpp"
 #include "tetris/board.hpp"
 
+#include <cstring>
+
 namespace tetris
 {
     bool can_place(const Board &board, const Piece &piece)
