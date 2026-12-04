@@ -2,7 +2,6 @@
 #include "tetris/piece.hpp"
 
 #include <Windows.h>
-#include <conio.h>
 #include <string>
 #include <iostream>
 
@@ -11,7 +10,7 @@ namespace tetris
     // Helper
     void gotoxy(int x, int y)
     {
-        std::cout << ("\033[" + std::to_string(y) + std::to_string(x) + "H");
+        std::cout << ("\033[" + std::to_string(y) + ";" + std::to_string(x) + "H");
     }
 
     Size get_terminal_size()
@@ -44,7 +43,7 @@ namespace tetris
                 }
                 else if (row - 1 < board.height && col - 1 < board.width)
                 {
-                    int b_idx = row * board.height + col;
+                    int b_idx = row * board.width + col;
                     for (int p_row = 0; p_row < PIECE_SIZE; p_row++)
                     {
                         for (int p_col = 0; p_col < PIECE_SIZE; p_col++)
@@ -53,7 +52,7 @@ namespace tetris
                             int b_col = falling_piece.x + p_col;
 
                             if ((row == b_row && col == b_col) || board.cells[b_idx] == 1)
-                                frame.push_back('1');
+                                frame.push_back('0');
                             else
                                 frame.push_back('.');
                         }
@@ -76,11 +75,18 @@ namespace tetris
         std::string curr_frame = construct_frame(renderer.size, board, falling_piece);
 
         // Render frame where changed
+        if (renderer.first_render) {
+            std::cout << "\033[2J\033[H" << curr_frame;
+
+            renderer.first_render = false;
+            return;
+        }
+
         for (int row = 0; row < renderer.size.height; row++)
         {
-            for (int col = 0; col < renderer.size.width; col++)
+            for (int col = 0; col < renderer.size.width + 1; col++) // +1 for the newline
             {
-                int r_idx = row * renderer.size.height + col;
+                int r_idx = row * renderer.size.width + col;
                 if (curr_frame[r_idx] != renderer.prev_frame[r_idx])
                 {
                     gotoxy(col, row);
@@ -88,6 +94,8 @@ namespace tetris
                 }
             }
         }
+
+        std::flush(std::cout);
 
         // Save the current frame
         renderer.prev_frame = curr_frame;

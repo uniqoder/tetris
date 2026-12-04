@@ -17,7 +17,7 @@ namespace tetris
 
         game.board.width = width;
         game.board.height = height;
-        game.board.cells.reserve(height * width);
+        game.board.cells.assign(height * width, 0);
 
         game.state = GameState::Running;
     }
