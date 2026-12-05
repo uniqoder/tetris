@@ -24,4 +24,6 @@ namespace tetris
     void initialize_renderer(Renderer &renderer, Size frame_size);
 
     void render(Renderer &renderer, const Board &board, const Piece &falling_piece);
+
+    void render_game_over(Renderer &renderer, const Board &board);
 }

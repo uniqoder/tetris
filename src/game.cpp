@@ -124,7 +124,7 @@ namespace tetris
         if (game.gravity_elapsed < gravity_interval)
             return;
 
-        game.gravity_elapsed -= gravity_interval;
+        game.gravity_elapsed = std::chrono::duration<double>::zero();
 
         // Handle falling piece
         Piece next = game.curr_piece;

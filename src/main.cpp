@@ -37,7 +37,10 @@ int main() {
             if (game.state == tetris::GameState::Running)
                 tetris::update_game(game, delta_time);
 
-            tetris::render(renderer, game.board, game.curr_piece);
+            if (game.state == tetris::GameState::Running)
+                tetris::render(renderer, game.board, game.curr_piece);
+            else if (game.state == tetris::GameState::GameOver)
+                tetris::render_game_over(renderer, game.board);
         } else if (action == tetris::InputAction::Quit) {
             game.state = tetris::GameState::Quitted;
         }

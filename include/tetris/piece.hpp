@@ -2,7 +2,7 @@
 
 namespace tetris
 {
-    constexpr int PIECE_SIZE = 3;
+    constexpr int PIECE_SIZE = 4;
 
     enum PieceType
     {

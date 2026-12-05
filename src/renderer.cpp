@@ -108,4 +108,12 @@ namespace tetris
         // Save the current frame
         renderer.prev_frame = curr_frame;
     }
+
+    void render_game_over(Renderer &renderer, const Board &board)
+    {
+        Piece no_piece{};
+        render(renderer, board, no_piece);
+        gotoxy(renderer.size.width + 2, 0);
+        std::cout << "GAME OVER - X TO QUIT" << std::flush;
+    }
 } // namespace tetris
