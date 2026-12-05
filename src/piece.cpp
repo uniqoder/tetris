@@ -108,7 +108,7 @@ namespace tetris
         // Reverse each row
         for (int row = 0; row < PIECE_SIZE; row++)
         {
-            for (int col = 0; col < PIECE_SIZE; col++)
+            for (int col = 0; col < PIECE_SIZE / 2; col++)
             {
                 int temp = piece.shape[row][col];
                 piece.shape[row][col] = piece.shape[row][PIECE_SIZE - 1 - col];

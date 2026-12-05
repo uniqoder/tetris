@@ -21,9 +21,12 @@ int main() {
 
     // Frame limiting
     const auto frame_duration = std::chrono::duration<double>(1.0 / FPS);
+    auto previous_frame = std::chrono::steady_clock::now();
 
     while (game.state != tetris::GameState::Quitted) {
         auto frame_start = std::chrono::steady_clock::now();
+        auto delta_time = std::chrono::duration<double>(frame_start - previous_frame);
+        previous_frame = frame_start;
 
         auto action = tetris::get_input();
 
@@ -31,7 +34,8 @@ int main() {
 
             tetris::handle_input(game, action);
 
-            tetris::update_game(game);
+            if (game.state == tetris::GameState::Running)
+                tetris::update_game(game, delta_time);
 
             tetris::render(renderer, game.board, game.curr_piece);
         } else if (action == tetris::InputAction::Quit) {

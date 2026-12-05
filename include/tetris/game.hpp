@@ -4,6 +4,8 @@
 #include "board.hpp"
 #include "input.hpp"
 
+#include <chrono>
+
 namespace tetris
 {
     enum class GameState
@@ -23,6 +25,7 @@ namespace tetris
 
         int score = 0;
         int lines_cleared = 0;
+        std::chrono::duration<double> gravity_elapsed{0.0};
 
         GameState state = GameState::Uninitialized;
     };
@@ -31,5 +34,5 @@ namespace tetris
 
     void handle_input(Game &game, InputAction action);
 
-    void update_game(Game &game);
+    void update_game(Game &game, std::chrono::duration<double> elapsed);
 }

@@ -7,6 +7,8 @@
 
 namespace tetris
 {
+    constexpr std::chrono::duration<double> gravity_interval{0.5};
+
     int get_score(int total_lines_cleared, int lines);
 
     void initialize_game(Game &game, int width, int height) {
@@ -20,23 +22,37 @@ namespace tetris
         game.board.width = width;
         game.board.height = height;
         game.board.cells.assign(height * width, 0);
+        game.gravity_elapsed = std::chrono::duration<double>::zero();
 
         game.state = GameState::Running;
     }
 
     // Helper
-    void drop_piece(Board &board, Piece piece) {
+    void drop_piece(const Board &board, Piece &piece) {
         while (true) {
             Piece next = piece;
             next.y++;
 
             if (!can_place(board, next))
                 break;
-            
+
             piece.y++;
         }
+    }
 
-        place_piece(board, piece);
+    void lock_piece(Game &game) {
+        place_piece(game.board, game.curr_piece);
+
+        int lines = clear_lines(game.board);
+        game.score += get_score(game.lines_cleared, lines);
+        game.lines_cleared += lines;
+
+        game.curr_piece = game.next_piece;
+        PieceType next_piece_type = PieceType(rand() % (PieceType::L + 1));
+        game.next_piece = create_piece(next_piece_type, game.board.width / 2 - PIECE_SIZE / 2);
+
+        if (!can_place(game.board, game.curr_piece))
+            game.state = GameState::GameOver;
     }
 
     void handle_input(Game &game, InputAction action) {
@@ -46,16 +62,16 @@ namespace tetris
         {
         case InputAction::MoveLeft:
             next = game.curr_piece;
-            next.x -= 2;
+            next.x--;
             if (can_place(game.board, next)) {
-                game.curr_piece.x -= 2;
+                game.curr_piece.x--;
             }
             break;
         case InputAction::MoveRight:
             next = game.curr_piece;
-            next.x += 2;
+            next.x++;
             if (can_place(game.board, next)) {
-                game.curr_piece.x += 2;
+                game.curr_piece.x++;
             }
             break;
         case InputAction::Rotate:
@@ -74,15 +90,8 @@ namespace tetris
             break;
         case InputAction::Drop: {
             drop_piece(game.board, game.curr_piece);
-            int lines = clear_lines(game.board);
-            game.score += get_score(game.lines_cleared, lines);
-            game.lines_cleared += lines;
-            game.curr_piece = game.next_piece;
-            PieceType next_piece_type = PieceType(rand() % (PieceType::L + 1));
-            game.next_piece = create_piece(next_piece_type, game.board.width / 2 - PIECE_SIZE / 2);
-            if (!can_place(game.board, game.curr_piece)) {
-                game.state = GameState::GameOver;
-            }
+            game.gravity_elapsed = std::chrono::duration<double>::zero();
+            lock_piece(game);
             break;
         }
         case InputAction::Quit:
@@ -110,29 +119,21 @@ namespace tetris
         return base_points * level;
     }
 
-    void update_game(Game &game) {
+    void update_game(Game &game, std::chrono::duration<double> elapsed) {
+        game.gravity_elapsed += elapsed;
+        if (game.gravity_elapsed < gravity_interval)
+            return;
+
+        game.gravity_elapsed -= gravity_interval;
+
         // Handle falling piece
         Piece next = game.curr_piece;
         next.y++;
 
         if (!can_place(game.board, next)) { // Place it
-            place_piece(game.board, game.curr_piece);
-            game.curr_piece = game.next_piece;
-
-            PieceType next_piece_type = PieceType(rand() % (PieceType::L + 1));
-            game.next_piece = create_piece(next_piece_type, game.board.width / 2 - PIECE_SIZE / 2);
-
-            // Check for gameover
-            if (!can_place(game.board, game.curr_piece)) {
-                game.state = GameState::GameOver;
-                return;
-            }
+            lock_piece(game);
         } else { // Move it down
             game.curr_piece.y++;
         }
-
-        int lines = clear_lines(game.board);
-        game.score += get_score(game.lines_cleared, lines);
-        game.lines_cleared += lines;
     }
 } // namespace tetris
