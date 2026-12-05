@@ -10,11 +10,14 @@
 int main() {
     auto terminal_size = tetris::get_terminal_size();
 
-    tetris::Renderer renderer;
-    tetris::initialize_renderer(renderer, terminal_size);
-
     tetris::Game game;
     tetris::initialize_game(game, terminal_size.width / 3, terminal_size.height - 2);
+
+    tetris::Renderer renderer;
+    tetris::initialize_renderer(renderer, {
+        game.board.width + 2,
+        game.board.height + 2
+    });
 
     // Frame limiting
     const auto frame_duration = std::chrono::duration<double>(1.0 / FPS);

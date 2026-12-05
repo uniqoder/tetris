@@ -26,7 +26,8 @@ namespace tetris
     void initialize_renderer(Renderer &renderer, Size frame_size)
     {
         renderer.size = frame_size;
-        renderer.prev_frame = std::string(frame_size.height * (frame_size.width + 1), ' '); // +1 for newlines
+        renderer.prev_frame = std::string(
+            (frame_size.height - 1) * (frame_size.width + 1) + frame_size.width, ' ');
     }
 
     // Helper
@@ -39,8 +40,8 @@ namespace tetris
         {
             for (int col = 0; col < size.width; col++)
             {
-                if (row == 0 || row == board.height + 1 || row == size.height - 1 ||
-                    col == 0 || col == board.width + 1 || col == size.width - 1)
+                if (row == 0 || row == board.height + 1 ||
+                    col == 0 || col == board.width + 1)
                 {
                     frame.push_back('#');
                 }
@@ -68,7 +69,8 @@ namespace tetris
                 }
             }
 
-            frame.push_back('\n');
+            if (row + 1 < size.height)
+                frame.push_back('\n');
         }
 
         return frame;
@@ -81,16 +83,18 @@ namespace tetris
         // Render frame where changed
         if (renderer.first_render) {
             std::cout << "\033[2J\033[H" << curr_frame;
+            std::flush(std::cout);
 
+            renderer.prev_frame = curr_frame;
             renderer.first_render = false;
             return;
         }
 
         for (int row = 0; row < renderer.size.height; row++)
         {
-            for (int col = 0; col < renderer.size.width + 1; col++) // +1 for the newline
+            for (int col = 0; col < renderer.size.width; col++)
             {
-                int r_idx = row * (renderer.size.width + 1) + col; // +1 for the newline
+                int r_idx = row * (renderer.size.width + 1) + col;
                 if (curr_frame[r_idx] != renderer.prev_frame[r_idx])
                 {
                     gotoxy(col, row);
