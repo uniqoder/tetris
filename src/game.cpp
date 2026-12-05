@@ -7,6 +7,8 @@
 
 namespace tetris
 {
+    int get_score(int total_lines_cleared, int lines);
+
     void initialize_game(Game &game, int width, int height) {
         srand(time(0));
 
@@ -44,16 +46,16 @@ namespace tetris
         {
         case InputAction::MoveLeft:
             next = game.curr_piece;
-            next.x--;
+            next.x -= 2;
             if (can_place(game.board, next)) {
-                game.curr_piece.x--;
+                game.curr_piece.x -= 2;
             }
             break;
         case InputAction::MoveRight:
             next = game.curr_piece;
-            next.x++;
+            next.x += 2;
             if (can_place(game.board, next)) {
-                game.curr_piece.x++;
+                game.curr_piece.x += 2;
             }
             break;
         case InputAction::Rotate:
@@ -63,9 +65,26 @@ namespace tetris
                 rotate_piece(game.curr_piece);
             }
             break;
-        case InputAction::Drop:
-            drop_piece(game.board, game.curr_piece);
+        case InputAction::SpeedUp:
+            next = game.curr_piece;
+            next.y++;
+            if (can_place(game.board, next)) {
+                game.curr_piece.y++;
+            }
             break;
+        case InputAction::Drop: {
+            drop_piece(game.board, game.curr_piece);
+            int lines = clear_lines(game.board);
+            game.score += get_score(game.lines_cleared, lines);
+            game.lines_cleared += lines;
+            game.curr_piece = game.next_piece;
+            PieceType next_piece_type = PieceType(rand() % (PieceType::L + 1));
+            game.next_piece = create_piece(next_piece_type, game.board.width / 2 - PIECE_SIZE / 2);
+            if (!can_place(game.board, game.curr_piece)) {
+                game.state = GameState::GameOver;
+            }
+            break;
+        }
         case InputAction::Quit:
             game.state = GameState::Quitted;
         

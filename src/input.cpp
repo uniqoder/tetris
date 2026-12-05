@@ -18,7 +18,11 @@ namespace tetris
 
     InputAction get_input()
     {
-        switch (std::tolower(getch_nonblocking()))
+        char input = getch_nonblocking();
+        if (input == EOF)
+            return InputAction::None;
+
+        switch (std::tolower(static_cast<unsigned char>(input)))
         {
         case 'a':
             return InputAction::MoveLeft;

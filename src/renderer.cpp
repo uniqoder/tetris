@@ -10,7 +10,7 @@ namespace tetris
     // Helper
     void gotoxy(int x, int y)
     {
-        std::cout << ("\033[" + std::to_string(y) + ";" + std::to_string(x) + "H");
+        std::cout << ("\033[" + std::to_string(y + 1) + ";" + std::to_string(x + 1) + "H");
     }
 
     Size get_terminal_size()
@@ -26,41 +26,45 @@ namespace tetris
     void initialize_renderer(Renderer &renderer, Size frame_size)
     {
         renderer.size = frame_size;
-        renderer.prev_frame = std::string(frame_size.height * frame_size.width, ' ');
+        renderer.prev_frame = std::string(frame_size.height * (frame_size.width + 1), ' '); // +1 for newlines
     }
 
     // Helper
     std::string construct_frame(Size size, const Board &board, const Piece &falling_piece)
     {
         std::string frame;
+        frame.reserve(static_cast<size_t>(size.height) * (static_cast<size_t>(size.width) + 1));
+
         for (int row = 0; row < size.height; row++)
         {
             for (int col = 0; col < size.width; col++)
             {
-                if (row == 0 || row == board.height || col == 0 || col == board.width)
+                if (row == 0 || row == board.height + 1 || row == size.height - 1 ||
+                    col == 0 || col == board.width + 1 || col == size.width - 1)
                 {
                     frame.push_back('#');
                 }
-                else if (row - 1 < board.height && col - 1 < board.width)
-                {
-                    int b_idx = row * board.width + col;
-                    for (int p_row = 0; p_row < PIECE_SIZE; p_row++)
-                    {
-                        for (int p_col = 0; p_col < PIECE_SIZE; p_col++)
-                        {
-                            int b_row = falling_piece.y + p_row;
-                            int b_col = falling_piece.x + p_col;
-
-                            if ((row == b_row && col == b_col) || board.cells[b_idx] == 1)
-                                frame.push_back('0');
-                            else
-                                frame.push_back('.');
-                        }
-                    }
-                }
                 else
                 {
-                    frame.push_back(' ');
+                    int b_row = row - 1;
+                    int b_col = col - 1;
+                    unsigned int b_idx = b_row * board.width + b_col;
+
+                    bool is_falling = false;
+                    if (b_row >= falling_piece.y &&
+                        b_row < falling_piece.y + PIECE_SIZE &&
+                        b_col >= falling_piece.x &&
+                        b_col < falling_piece.x + PIECE_SIZE)
+                    {
+                        int p_row = b_row - falling_piece.y;
+                        int p_col = b_col - falling_piece.x;
+                        is_falling = falling_piece.shape[p_row][p_col] == 1;
+                    }
+
+                    if (is_falling || (b_idx < board.cells.size() && board.cells[b_idx] == 1))
+                        frame.push_back('0');
+                    else
+                        frame.push_back(' ');
                 }
             }
 
@@ -86,7 +90,7 @@ namespace tetris
         {
             for (int col = 0; col < renderer.size.width + 1; col++) // +1 for the newline
             {
-                int r_idx = row * renderer.size.width + col;
+                int r_idx = row * (renderer.size.width + 1) + col; // +1 for the newline
                 if (curr_frame[r_idx] != renderer.prev_frame[r_idx])
                 {
                     gotoxy(col, row);

@@ -13,7 +13,6 @@ namespace tetris
             {
                 int b_row = piece.y + row;
                 int b_col = piece.x + col;
-                int b_idx = b_row * board.width + b_col;
 
                 if (b_row < 0 || b_row >= board.height || b_col < 0 || b_col >= board.width)
                 {
@@ -22,6 +21,7 @@ namespace tetris
                     continue;
                 }
 
+                int b_idx = b_row * board.width + b_col;
                 if (piece.shape[row][col] == 1 && board.cells[b_idx] == 1)
                 {
                     return false;
@@ -40,9 +40,14 @@ namespace tetris
             {
                 int b_row = piece.y + row;
                 int b_col = piece.x + col;
-                int b_idx = b_row * board.width + b_col;
 
-                board.cells[b_idx] = piece.shape[row][col];
+                if (b_row >= 0 && b_row < board.height &&
+                    b_col >= 0 && b_col < board.width &&
+                    piece.shape[row][col] == 1)
+                {
+                    int b_idx = b_row * board.width + b_col;
+                    board.cells[b_idx] = 1;
+                }
             }
         }
     }
@@ -51,12 +56,12 @@ namespace tetris
     {
         int cleared = 0;
 
-        for (int row = 0; row < PIECE_SIZE; row++)
+        for (int row = board.height - 1; row >= 0; row--)
         {
             bool is_filled = true;
-            for (int col = 0; col < PIECE_SIZE; col++)
+            for (unsigned int col = 0; col < board.width; col++)
             {
-                int b_idx = row * board.width + col;
+                unsigned int b_idx = row * board.width + col;
                 if (!board.cells[b_idx])
                     is_filled = false;
             }
@@ -64,7 +69,15 @@ namespace tetris
             if (is_filled)
             {
                 cleared++;
-                memcpy(board.cells.data() + board.width, board.cells.data(), board.height * board.width - board.width);
+                for (int move_row = row; move_row > 0; move_row--)
+                {
+                    unsigned int width = board.width;
+                    char *destination = board.cells.data() + move_row * width;
+                    char *source = board.cells.data() + (move_row - 1) * width;
+                    memmove(destination, source, width);
+                }
+                std::memset(board.cells.data(), 0, board.width);
+                row++;
             }
         }
 
