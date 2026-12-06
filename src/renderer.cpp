@@ -42,9 +42,9 @@ namespace tetris
             for (int col = 0; col < size.width; col++)
             {
                 /* Board boarder */
-                if (col == 0 || col == game.board.width + 1)
+                if (row <= game.board.height + 1 && (col == 0 || col == game.board.width + 1))
                     frame.push_back('#');
-                else if (col <= game.board.width && (row == 0 || row == game.board.height + 1))
+                else if (col <= game.board.width + 1 && (row == 0 || row == game.board.height + 1))
                     frame.push_back('#');
 
                 /* UI */
@@ -56,27 +56,27 @@ namespace tetris
 
                 // Title
                 else if (col == game.board.width + 4 && row == 2) {
-                    std::string msg = "  _____    _        _     ";
+                    std::string msg = " _____    _        _     ";
                     frame += msg;
                     col += msg.length() - 1;
                 }
                 else if (col == game.board.width + 4 && row == 3) {
-                    std::string msg = " |_   _|__| |_ _ __(_)___ ";
+                    std::string msg = "|_   _|__| |_ _ __(_)___ ";
                     frame += msg;
                     col += msg.length() - 1;
                 }
                 else if (col == game.board.width + 4 && row == 4) {
-                    std::string msg = "   | |/ _ \\ __| '__| / __|";
+                    std::string msg = "  | |/ _ \\ __| '__| / __|";
                     frame += msg;
                     col += msg.length() - 1;
                 }
                 else if (col == game.board.width + 4 && row == 5) {
-                    std::string msg = "   | |  __/ |_| |  | \\__ \\";
+                    std::string msg = "  | |  __/ |_| |  | \\__ \\";
                     frame += msg;
                     col += msg.length() - 1;
                 }
                 else if (col == game.board.width + 4 && row == 6) {
-                    std::string msg = "   |_|\\___|\\__|_|  |_|___/";
+                    std::string msg = "  |_|\\___|\\__|_|  |_|___/";
                     frame += msg;
                     col += msg.length() - 1;
                 }

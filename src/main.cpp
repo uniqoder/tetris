@@ -11,13 +11,22 @@
 int main() {
     auto terminal_size = tetris::get_terminal_size();
 
-    tetris::Size board_size = {terminal_size.width / 3, terminal_size.height - 2};
+    if (terminal_size.height < 27) {
+        std::cout << "Terminal must have atleast 27 rows. Your terminal has " << terminal_size.height << " rows.\n";
+        return 1;
+    }
+    if (terminal_size.width < 65) {
+        std::cout << "Terminal must have atleast 65 columns. Your terminal has " << terminal_size.width << " columns.\n";
+        return 1;
+    }
+
+    tetris::Size board_size = {30, 25};
     tetris::Game game;
     tetris::initialize_game(game, board_size.width, board_size.height);
 
     tetris::Renderer renderer;
     tetris::initialize_renderer(renderer, {
-        terminal_size.width - 2,
+        terminal_size.width,
         terminal_size.height
     });
 
