@@ -54,55 +54,82 @@ namespace tetris
                     col += msg.length() - 1;
                 }
 
-                // Controls
+                // Title
                 else if (col == game.board.width + 4 && row == 2) {
+                    std::string msg = "  _____    _        _     ";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 4 && row == 3) {
+                    std::string msg = " |_   _|__| |_ _ __(_)___ ";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 4 && row == 4) {
+                    std::string msg = "   | |/ _ \\ __| '__| / __|";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 4 && row == 5) {
+                    std::string msg = "   | |  __/ |_| |  | \\__ \\";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 4 && row == 6) {
+                    std::string msg = "   |_|\\___|\\__|_|  |_|___/";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+
+                // Controls
+                else if (col == game.board.width + 4 && row == 10) {
                     std::string msg = "CONTROLS:";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 3) {
+                else if (col == game.board.width + 8 && row == 11) {
                     std::string msg = "Left/Right:        A/D";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 4) {
+                else if (col == game.board.width + 8 && row == 12) {
                     std::string msg = "Rotate:              W";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 5) {
+                else if (col == game.board.width + 8 && row == 13) {
                     std::string msg = "Speed Up:            S";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 6) {
+                else if (col == game.board.width + 8 && row == 14) {
                     std::string msg = "Drop:            SPACE";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 7) {
+                else if (col == game.board.width + 8 && row == 15) {
                     std::string msg = "Restart:             R";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 8) {
+                else if (col == game.board.width + 8 && row == 16) {
                     std::string msg = "Quit:                X";
                     frame += msg;
                     col += msg.length() - 1;
                 }
 
                 // Stats
-                else if (col == game.board.width + 4 && row == 10) {
+                else if (col == game.board.width + 4 && row == 18) {
                     std::string msg = "STATS:";
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 11) {
+                else if (col == game.board.width + 8 && row == 19) {
                     std::string msg = "Score:               " + std::to_string(game.score);
                     frame += msg;
                     col += msg.length() - 1;
                 }
-                else if (col == game.board.width + 8 && row == 12) {
+                else if (col == game.board.width + 8 && row == 20) {
                     std::string msg = "Lines Cleared:       " + std::to_string(game.lines_cleared);
                     frame += msg;
                     col += msg.length() - 1;
