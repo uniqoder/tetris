@@ -7,16 +7,27 @@
 #include <thread>
 
 #define FPS 30
+#define MIN_ROWS 27
+#define MIN_COLUMNS 65
+
+tetris::Size take_terminal_size() {
+    auto size = tetris::get_terminal_size();
+
+    if (size.height < MIN_ROWS) {
+        std::cout << "Terminal must have atleast " << MIN_ROWS << " rows.\nYour terminal has " << size.height << " rows.\n";
+        return {};
+    }
+    if (size.width < MIN_COLUMNS) {
+        std::cout << "Terminal must have atleast " << MIN_COLUMNS << " columns.\nYour terminal has " << size.width << " columns.\n";
+        return {};
+    }
+
+    return size;
+}
 
 int main() {
-    auto terminal_size = tetris::get_terminal_size();
-
-    if (terminal_size.height < 27) {
-        std::cout << "Terminal must have atleast 27 rows. Your terminal has " << terminal_size.height << " rows.\n";
-        return 1;
-    }
-    if (terminal_size.width < 65) {
-        std::cout << "Terminal must have atleast 65 columns. Your terminal has " << terminal_size.width << " columns.\n";
+    auto terminal_size = take_terminal_size();
+    if (terminal_size.width == 0 || terminal_size.height == 0) {
         return 1;
     }
 
@@ -25,16 +36,25 @@ int main() {
     tetris::initialize_game(game, board_size.width, board_size.height);
 
     tetris::Renderer renderer;
-    tetris::initialize_renderer(renderer, {
-        terminal_size.width,
-        terminal_size.height
-    });
+    tetris::initialize_renderer(renderer, terminal_size);
 
     // Frame limiting
     const auto frame_duration = std::chrono::duration<double>(1.0 / FPS);
     auto previous_frame = std::chrono::steady_clock::now();
 
+    bool invalid_size = false;
     while (game.state != tetris::GameState::Quitted) {
+        // Handle terminal resizing
+        auto new_size = take_terminal_size();
+        if (terminal_size.width != new_size.width || terminal_size.height != new_size.height) {
+            terminal_size = new_size;
+            tetris::initialize_renderer(renderer, new_size);
+        }
+        if (new_size.width == 0 || new_size.height == 0) {
+            invalid_size = true;
+            break;
+        }
+
         auto frame_start = std::chrono::steady_clock::now();
         auto delta_time = std::chrono::duration<double>(frame_start - previous_frame);
         previous_frame = frame_start;
@@ -66,7 +86,10 @@ int main() {
     }
 
     // Clear screen and print stats
+    std::string invalid_size_msg = "Terminal must have " + std::to_string(MIN_ROWS) + " rows and " + std::to_string(MIN_COLUMNS) + " columns.\n";
+
     std::cout << "\033[2J\033[H"
+              << (invalid_size ? invalid_size_msg: "")
               << "Stats:\n"
               << "  Score: " << game.score << "\n"
               << "  Lines Cleared: " << game.lines_cleared << "\n"
