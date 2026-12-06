@@ -1,0 +1,45 @@
+
+# Tetris
+
+A terminal-based Tetris game written in C++.
+
+## Features
+
+- Classic Tetris-style gameplay in the terminal
+- Keyboard controls for moving, rotating, speeding up, and dropping pieces
+- Score and cleared-line tracking
+- Pause, restart, and quit options
+
+## Controls
+
+| Action | Key |
+|---|---|
+| Move Left | `A` |
+| Move Right | `D` |
+| Rotate | `W` |
+| Speed Up | `S` |
+| Hard Drop | `Space` |
+| Pause / Unpause | `P` |
+| Restart | `R` |
+| Quit | `X` |
+
+## Build
+
+This project uses CMake.
+
+```bash
+cmake -S . -B build
+cmake --build build
+```
+
+Run the generated executable from the build directory.
+
+## Gameplay
+
+The objective is to arrange falling pieces to complete horizontal lines. Completed lines are cleared, and the score increases. The game ends when a new piece cannot be placed on the board.
+
+## Requirements
+
+- A C++ compiler
+- CMake
+- A terminal that supports the game's rendering output
