@@ -10,6 +10,7 @@ namespace tetris
         SpeedUp,
         Rotate,
         Drop,
+        TogglePause,
         Quit,
         Restart
     };

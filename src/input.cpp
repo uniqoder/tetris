@@ -34,6 +34,8 @@ namespace tetris
             return InputAction::SpeedUp;
         case ' ':
             return InputAction::Drop;
+        case 'p':
+            return InputAction::TogglePause;
         case 'x':
             return InputAction::Quit;
         case 'r':

@@ -10,14 +10,17 @@
 #define MIN_ROWS 27
 #define MIN_COLUMNS 65
 
-tetris::Size take_terminal_size() {
+tetris::Size take_terminal_size()
+{
     auto size = tetris::get_terminal_size();
 
-    if (size.height < MIN_ROWS) {
+    if (size.height < MIN_ROWS)
+    {
         std::cout << "Terminal must have atleast " << MIN_ROWS << " rows.\nYour terminal has " << size.height << " rows.\n";
         return {};
     }
-    if (size.width < MIN_COLUMNS) {
+    if (size.width < MIN_COLUMNS)
+    {
         std::cout << "Terminal must have atleast " << MIN_COLUMNS << " columns.\nYour terminal has " << size.width << " columns.\n";
         return {};
     }
@@ -25,9 +28,11 @@ tetris::Size take_terminal_size() {
     return size;
 }
 
-int main() {
+int main()
+{
     auto terminal_size = take_terminal_size();
-    if (terminal_size.width == 0 || terminal_size.height == 0) {
+    if (terminal_size.width == 0 || terminal_size.height == 0)
+    {
         return 1;
     }
 
@@ -42,15 +47,21 @@ int main() {
     const auto frame_duration = std::chrono::duration<double>(1.0 / FPS);
     auto previous_frame = std::chrono::steady_clock::now();
 
+    // State
     bool invalid_size = false;
-    while (game.state != tetris::GameState::Quitted) {
+
+    // Game loop
+    while (game.state != tetris::GameState::Quitted)
+    {
         // Handle terminal resizing
         auto new_size = take_terminal_size();
-        if (terminal_size.width != new_size.width || terminal_size.height != new_size.height) {
+        if (terminal_size.width != new_size.width || terminal_size.height != new_size.height)
+        {
             terminal_size = new_size;
             tetris::initialize_renderer(renderer, new_size);
         }
-        if (new_size.width == 0 || new_size.height == 0) {
+        if (new_size.width == 0 || new_size.height == 0)
+        {
             invalid_size = true;
             break;
         }
@@ -61,17 +72,23 @@ int main() {
 
         auto action = tetris::get_input();
 
-        if (game.state == tetris::GameState::Running) {
-
+        if (game.state == tetris::GameState::Running)
+        {
             tetris::handle_input(game, action);
-
             tetris::update_game(game, delta_time);
 
+            if (action == tetris::InputAction::TogglePause)
+                game.state = tetris::GameState::Paused;
         }
-        
-        if (action == tetris::InputAction::Quit) {
+        else if (action == tetris::InputAction::TogglePause && game.state == tetris::GameState::Paused)
+            game.state = tetris::GameState::Running;
+
+        if (action == tetris::InputAction::Quit)
+        {
             game.state = tetris::GameState::Quitted;
-        } else if (action == tetris::InputAction::Restart) {
+        }
+        else if (action == tetris::InputAction::Restart)
+        {
             tetris::initialize_game(game, board_size.width, board_size.height);
             renderer.rerender = true;
         }
@@ -89,7 +106,7 @@ int main() {
     std::string invalid_size_msg = "Terminal must have " + std::to_string(MIN_ROWS) + " rows and " + std::to_string(MIN_COLUMNS) + " columns.\n";
 
     std::cout << "\033[2J\033[H"
-              << (invalid_size ? invalid_size_msg: "")
+              << (invalid_size ? invalid_size_msg : "")
               << "Stats:\n"
               << "  Score: " << game.score << "\n"
               << "  Lines Cleared: " << game.lines_cleared << "\n"
