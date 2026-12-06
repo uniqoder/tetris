@@ -3,6 +3,7 @@
 #include <string>
 #include "piece.hpp"
 #include "board.hpp"
+#include "game.hpp"
 
 namespace tetris
 {
@@ -16,14 +17,12 @@ namespace tetris
     {
         Size size;
         std::string prev_frame;
-        bool first_render = true;
+        bool rerender = true;
     };
 
     Size get_terminal_size();
 
     void initialize_renderer(Renderer &renderer, Size frame_size);
 
-    void render(Renderer &renderer, const Board &board, const Piece &falling_piece);
-
-    void render_game_over(Renderer &renderer, const Board &board);
+    void render(Renderer &renderer, const Game &game);
 }

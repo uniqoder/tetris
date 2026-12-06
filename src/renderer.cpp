@@ -31,8 +31,9 @@ namespace tetris
     }
 
     // Helper
-    std::string construct_frame(Size size, const Board &board, const Piece &falling_piece)
+    std::string construct_frame(Size size, const Game& game)
     {
+        const Piece falling = game.state == GameState::Running ? game.curr_piece : Piece{};
         std::string frame;
         frame.reserve(static_cast<size_t>(size.height) * (static_cast<size_t>(size.width) + 1));
 
@@ -40,33 +41,100 @@ namespace tetris
         {
             for (int col = 0; col < size.width; col++)
             {
-                if (row == 0 || row == board.height + 1 ||
-                    col == 0 || col == board.width + 1)
-                {
+                /* Board boarder */
+                if (col == 0 || col == game.board.width + 1)
                     frame.push_back('#');
+                else if (col <= game.board.width && (row == 0 || row == game.board.height + 1))
+                    frame.push_back('#');
+
+                /* UI */
+                else if (col == game.board.width + 4 && row == game.board.height - 2 && game.state == GameState::GameOver) { // Gameover msg
+                    std::string msg = "GAMEOVER!";
+                    frame += msg;
+                    col += msg.length() - 1;
                 }
-                else
+
+                // Controls
+                else if (col == game.board.width + 4 && row == 2) {
+                    std::string msg = "CONTROLS:";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 3) {
+                    std::string msg = "Left/Right:        A/D";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 4) {
+                    std::string msg = "Rotate:              W";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 5) {
+                    std::string msg = "Speed Up:            S";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 6) {
+                    std::string msg = "Drop:            SPACE";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 7) {
+                    std::string msg = "Restart:             R";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 8) {
+                    std::string msg = "Quit:                X";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+
+                // Stats
+                else if (col == game.board.width + 4 && row == 10) {
+                    std::string msg = "STATS:";
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 11) {
+                    std::string msg = "Score:               " + std::to_string(game.score);
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+                else if (col == game.board.width + 8 && row == 12) {
+                    std::string msg = "Lines Cleared:       " + std::to_string(game.lines_cleared);
+                    frame += msg;
+                    col += msg.length() - 1;
+                }
+
+                /* Board content */
+                else if (row <= game.board.height && col <= game.board.width)
                 {
                     int b_row = row - 1;
                     int b_col = col - 1;
-                    unsigned int b_idx = b_row * board.width + b_col;
+                    unsigned int b_idx = b_row * game.board.width + b_col;
+
 
                     bool is_falling = false;
-                    if (b_row >= falling_piece.y &&
-                        b_row < falling_piece.y + PIECE_SIZE &&
-                        b_col >= falling_piece.x &&
-                        b_col < falling_piece.x + PIECE_SIZE)
+                    if (b_row >= falling.y &&
+                        b_row < falling.y + PIECE_SIZE &&
+                        b_col >= falling.x &&
+                        b_col < falling.x + PIECE_SIZE)
                     {
-                        int p_row = b_row - falling_piece.y;
-                        int p_col = b_col - falling_piece.x;
-                        is_falling = falling_piece.shape[p_row][p_col] == 1;
+                        int p_row = b_row - falling.y;
+                        int p_col = b_col - falling.x;
+                        is_falling = falling.shape[p_row][p_col] == 1;
                     }
 
-                    if (is_falling || (b_idx < board.cells.size() && board.cells[b_idx] == 1))
+                    if (is_falling || (b_idx < game.board.cells.size() && game.board.cells[b_idx] == 1))
                         frame.push_back('0');
                     else
                         frame.push_back(' ');
-                }
+                } 
+                
+                else
+                    frame.push_back(' ');
             }
 
             if (row + 1 < size.height)
@@ -76,17 +144,17 @@ namespace tetris
         return frame;
     }
 
-    void render(Renderer &renderer, const Board &board, const Piece &falling_piece)
+    void render(Renderer &renderer, const Game &game)
     {
-        std::string curr_frame = construct_frame(renderer.size, board, falling_piece);
+        std::string curr_frame = construct_frame(renderer.size, game);
 
         // Render frame where changed
-        if (renderer.first_render) {
+        if (renderer.rerender) {
             std::cout << "\033[2J\033[H" << curr_frame;
             std::flush(std::cout);
 
             renderer.prev_frame = curr_frame;
-            renderer.first_render = false;
+            renderer.rerender = false;
             return;
         }
 
@@ -107,13 +175,5 @@ namespace tetris
 
         // Save the current frame
         renderer.prev_frame = curr_frame;
-    }
-
-    void render_game_over(Renderer &renderer, const Board &board)
-    {
-        Piece no_piece{};
-        render(renderer, board, no_piece);
-        gotoxy(renderer.size.width + 2, 0);
-        std::cout << "GAME OVER - X TO QUIT" << std::flush;
     }
 } // namespace tetris

@@ -10,7 +10,8 @@ namespace tetris
         SpeedUp,
         Rotate,
         Drop,
-        Quit
+        Quit,
+        Restart
     };
 
     InputAction get_input();

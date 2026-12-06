@@ -7,7 +7,7 @@
 
 namespace tetris
 {
-    constexpr std::chrono::duration<double> gravity_interval{0.5};
+    constexpr std::chrono::duration<double> gravity_interval{0.25};
 
     int get_score(int total_lines_cleared, int lines);
 
@@ -24,6 +24,8 @@ namespace tetris
         game.board.cells.assign(height * width, 0);
         game.gravity_elapsed = std::chrono::duration<double>::zero();
 
+        game.lines_cleared = 0;
+        game.score = 0;
         game.state = GameState::Running;
     }
 
@@ -94,8 +96,6 @@ namespace tetris
             lock_piece(game);
             break;
         }
-        case InputAction::Quit:
-            game.state = GameState::Quitted;
         
         default:
             break;

@@ -36,6 +36,8 @@ namespace tetris
             return InputAction::Drop;
         case 'x':
             return InputAction::Quit;
+        case 'r':
+            return InputAction::Restart;
         default:
             return InputAction::None;
         }
