@@ -7,7 +7,7 @@
 #include <thread>
 
 #define FPS 30
-#define MIN_ROWS 27
+#define MIN_ROWS 22
 #define MIN_COLUMNS 65
 
 tetris::Size take_terminal_size()
@@ -36,7 +36,10 @@ int main()
         return 1;
     }
 
-    tetris::Size board_size = {30, 25};
+    // Hide cursor
+    std::cout << "\x1b[?25l" << std::flush;
+
+    tetris::Size board_size = {20, 30};
     tetris::Game game;
     tetris::initialize_game(game, board_size.width, board_size.height);
 
@@ -109,8 +112,10 @@ int main()
               << (invalid_size ? invalid_size_msg : "")
               << "Stats:\n"
               << "  Score: " << game.score << "\n"
-              << "  Lines Cleared: " << game.lines_cleared << "\n"
-              << std::flush;
+              << "  Lines Cleared: " << game.lines_cleared << "\n";
+    
+    // Show cursor
+    std::cout << "\x1b[?25h" << std::flush;
 
     return 0;
 }
