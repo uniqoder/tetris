@@ -24,8 +24,13 @@ namespace tetris
         game.board.cells.assign(height * width, {false, PieceType::I});
         game.gravity_elapsed = std::chrono::duration<double>::zero();
 
-        game.lines_cleared = 0;
+        if (game.score >= game.high_score)
+            game.high_score = game.score;
+        game.total_lines_cleared += game.lines_cleared;
+        
         game.score = 0;
+        game.lines_cleared = 0;
+        
         game.state = GameState::Running;
     }
 
@@ -53,8 +58,9 @@ namespace tetris
         PieceType next_piece_type = PieceType(rand() % (PieceType::L + 1));
         game.next_piece = create_piece(next_piece_type, game.board.width / 2 - PIECE_SIZE / 2);
 
-        if (!can_place(game.board, game.curr_piece))
+        if (!can_place(game.board, game.curr_piece)) {
             game.state = GameState::GameOver;
+        }
     }
 
     void handle_input(Game &game, InputAction action) {

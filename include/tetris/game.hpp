@@ -23,11 +23,14 @@ namespace tetris
         Piece curr_piece;
         Piece next_piece;
 
-        int score = 0;
-        int lines_cleared = 0;
-        std::chrono::duration<double> gravity_elapsed{0.0};
+        int score;
+        int lines_cleared;
+        std::chrono::duration<double> gravity_elapsed;
 
         GameState state = GameState::Uninitialized;
+
+        int high_score = 0;
+        int total_lines_cleared = 0;
     };
 
     void initialize_game(Game &game, int width, int height);

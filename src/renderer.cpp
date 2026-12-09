@@ -38,6 +38,7 @@ namespace tetris
             std::cerr << "Warning: failed to set console output to UTF-8.\n";
 
         renderer.size = frame_size;
+        renderer.rerender = true;
         renderer.prev_frame = std::vector<std::string>(
             (frame_size.height - 1) * (frame_size.width + 1) + frame_size.width, " ");
     }

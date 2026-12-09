@@ -7,8 +7,8 @@
 #include <thread>
 
 #define FPS 30
-#define MIN_ROWS 22
-#define MIN_COLUMNS 65
+#define MIN_ROWS 32
+#define MIN_COLUMNS 80
 
 tetris::Size take_terminal_size()
 {
@@ -58,15 +58,15 @@ int main()
     {
         // Handle terminal resizing
         auto new_size = take_terminal_size();
-        if (terminal_size.width != new_size.width || terminal_size.height != new_size.height)
+        if (new_size.width == 0 || new_size.height == 0)
+        {
+            terminal_size = new_size;
+            invalid_size = true;
+            break;
+        } else if (terminal_size.width != new_size.width || terminal_size.height != new_size.height)
         {
             terminal_size = new_size;
             tetris::initialize_renderer(renderer, new_size);
-        }
-        if (new_size.width == 0 || new_size.height == 0)
-        {
-            invalid_size = true;
-            break;
         }
 
         auto frame_start = std::chrono::steady_clock::now();
@@ -88,6 +88,7 @@ int main()
 
         if (action == tetris::InputAction::Quit)
         {
+            tetris::initialize_game(game, board_size.width, board_size.height); // Reinitialize game once before quiting to handle hifh score
             game.state = tetris::GameState::Quitted;
         }
         else if (action == tetris::InputAction::Restart)
@@ -111,8 +112,8 @@ int main()
     std::cout << "\033[2J\033[H"
               << (invalid_size ? invalid_size_msg : "")
               << "Stats:\n"
-              << "  Score: " << game.score << "\n"
-              << "  Lines Cleared: " << game.lines_cleared << "\n";
+              << "  Highest Score: " << game.high_score << "\n"
+              << "  Total Lines Cleared: " << game.total_lines_cleared << "\n";
     
     // Show cursor
     std::cout << "\x1b[?25h" << std::flush;

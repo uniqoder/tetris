@@ -19,6 +19,7 @@ namespace tetris
     {
         Size size;
         std::vector<std::string> prev_frame;
+        unsigned int scale = 2;
         bool rerender = true;
     };
 
