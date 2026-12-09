@@ -5,6 +5,8 @@
 #include "board.hpp"
 #include "game.hpp"
 
+#include <vector>
+
 namespace tetris
 {
     struct Size
@@ -16,7 +18,7 @@ namespace tetris
     struct Renderer
     {
         Size size;
-        std::string prev_frame;
+        std::vector<std::string> prev_frame;
         bool rerender = true;
     };
 

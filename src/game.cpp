@@ -21,7 +21,7 @@ namespace tetris
 
         game.board.width = width;
         game.board.height = height;
-        game.board.cells.assign(height * width, 0);
+        game.board.cells.assign(height * width, {false, PieceType::I});
         game.gravity_elapsed = std::chrono::duration<double>::zero();
 
         game.lines_cleared = 0;

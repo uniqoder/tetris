@@ -22,7 +22,7 @@ namespace tetris
                 }
 
                 int b_idx = b_row * board.width + b_col;
-                if (piece.shape[row][col] == 1 && board.cells[b_idx] == 1)
+                if (piece.shape[row][col] == 1 && board.cells[b_idx].is_filled)
                 {
                     return false;
                 }
@@ -46,7 +46,8 @@ namespace tetris
                     piece.shape[row][col] == 1)
                 {
                     int b_idx = b_row * board.width + b_col;
-                    board.cells[b_idx] = 1;
+                    board.cells[b_idx].is_filled = true;
+                    board.cells[b_idx].type = piece.type;
                 }
             }
         }
@@ -62,7 +63,7 @@ namespace tetris
             for (unsigned int col = 0; col < board.width; col++)
             {
                 unsigned int b_idx = row * board.width + col;
-                if (!board.cells[b_idx])
+                if (!board.cells[b_idx].is_filled)
                     is_filled = false;
             }
 
@@ -72,11 +73,11 @@ namespace tetris
                 for (int move_row = row; move_row > 0; move_row--)
                 {
                     unsigned int width = board.width;
-                    char *destination = board.cells.data() + move_row * width;
-                    char *source = board.cells.data() + (move_row - 1) * width;
-                    memmove(destination, source, width);
+                    Cell *destination = board.cells.data() + move_row * width;
+                    Cell *source = board.cells.data() + (move_row - 1) * width;
+                    memmove(destination, source, width * sizeof(Cell));
                 }
-                std::memset(board.cells.data(), 0, board.width);
+                std::memset(board.cells.data(), 0, board.width * sizeof(Cell));
                 row++;
             }
         }

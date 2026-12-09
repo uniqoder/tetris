@@ -5,10 +5,15 @@
 
 namespace tetris
 {
+    struct Cell {
+        bool is_filled = false;
+        PieceType type;
+    };
+
     struct Board {
         unsigned int width;
         unsigned int height;
-        std::vector<char> cells;
+        std::vector<Cell> cells;
     };
 
     bool can_place(const Board& board, const Piece& piece);
