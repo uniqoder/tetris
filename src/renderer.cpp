@@ -70,6 +70,7 @@ namespace tetris
     // Helper
     std::vector<std::string> construct_frame(Size size, const Game &game)
     {
+        unsigned int scale = 2; // Scales the board, making everything bigger
         const Piece falling = game.state == GameState::Running || game.state == GameState::Paused ? game.curr_piece : Piece{};
         std::vector<std::string> frame;
         frame.reserve(static_cast<size_t>(size.height) * (size.width + 1));
@@ -81,19 +82,19 @@ namespace tetris
                 /* Board boarder */
                 if (row == 0 && col == 0)
                     frame.push_back("╭");
-                else if (row == 0 && col == 2 * game.board.width + 1)
+                else if (row == 0 && col == 2 * scale * game.board.width + 1)
                     frame.push_back("╮");
-                else if (row == game.board.height + 1 && col == 0)
+                else if (row == scale * game.board.height + 1 && col == 0)
                     frame.push_back("╰");
-                else if (row == game.board.height + 1 && col == 2 * game.board.width + 1)
+                else if (row == scale * game.board.height + 1 && col == 2 * scale * game.board.width + 1)
                     frame.push_back("╯");
-                else if (row <= game.board.height + 1 && (col == 0 || col == 2 * game.board.width + 1))
+                else if (row <= scale * game.board.height + 1 && (col == 0 || col == 2 * scale * game.board.width + 1))
                     frame.push_back("│");
-                else if (col <= 2 * game.board.width + 1 && (row == 0 || row == game.board.height + 1))
+                else if (col <= 2 * scale * game.board.width + 1 && (row == 0 || row == scale * game.board.height + 1))
                     frame.push_back("─");
 
                 /* UI */
-                else if (col == 2 * game.board.width + 4 && row == game.board.height - 2 && (game.state == GameState::GameOver || game.state == GameState::Paused))
+                else if (col == 2 * scale * game.board.width + 4 && row == scale * game.board.height - 2 && (game.state == GameState::GameOver || game.state == GameState::Paused))
                 {
                     std::string msg;
                     if (game.state == GameState::GameOver)
@@ -106,35 +107,35 @@ namespace tetris
                 }
 
                 // Title
-                else if (col == 2 * game.board.width + 4 && row == 0)
+                else if (col == 2 * scale * game.board.width + 4 && row == 0)
                 {
                     std::string msg = " _____    _        _     ";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 4 && row == 1)
+                else if (col == 2 * scale * game.board.width + 4 && row == 1)
                 {
                     std::string msg = "|_   _|__| |_ _ __(_)___ ";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 4 && row == 2)
+                else if (col == 2 * scale * game.board.width + 4 && row == 2)
                 {
                     std::string msg = "  | |/ _ \\ __| '__| / __|";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 4 && row == 3)
+                else if (col == 2 * scale * game.board.width + 4 && row == 3)
                 {
                     std::string msg = "  | |  __/ |_| |  | \\__ \\";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 4 && row == 4)
+                else if (col == 2 * scale * game.board.width + 4 && row == 4)
                 {
                     std::string msg = "  |_|\\___|\\__|_|  |_|___/";
                     for (const char ch : msg)
@@ -143,56 +144,56 @@ namespace tetris
                 }
 
                 // Controls
-                else if (col == 2 * game.board.width + 4 && row == 10)
+                else if (col == 2 * scale * game.board.width + 4 && row == 10)
                 {
                     std::string msg = "CONTROLS:";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 11)
+                else if (col == 2 * scale * game.board.width + 8 && row == 11)
                 {
                     std::string msg = "Left/Right:        A/D";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 12)
+                else if (col == 2 * scale * game.board.width + 8 && row == 12)
                 {
                     std::string msg = "Rotate:              W";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 13)
+                else if (col == 2 * scale * game.board.width + 8 && row == 13)
                 {
                     std::string msg = "Speed Up:            S";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 14)
+                else if (col == 2 * scale * game.board.width + 8 && row == 14)
                 {
                     std::string msg = "Drop:            SPACE";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 15)
+                else if (col == 2 * scale * game.board.width + 8 && row == 15)
                 {
                     std::string msg = "Pause/Unpause:       P";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 16)
+                else if (col == 2 * scale * game.board.width + 8 && row == 16)
                 {
                     std::string msg = "Restart:             R";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 17)
+                else if (col == 2 * scale * game.board.width + 8 && row == 17)
                 {
                     std::string msg = "Quit:                X";
                     for (const char ch : msg)
@@ -201,21 +202,21 @@ namespace tetris
                 }
 
                 // Stats
-                else if (col == 2 * game.board.width + 4 && row == 19)
+                else if (col == 2 * scale * game.board.width + 4 && row == 19)
                 {
                     std::string msg = "STATS:";
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 20)
+                else if (col == 2 * scale * game.board.width + 8 && row == 20)
                 {
                     std::string msg = "Score:               " + std::to_string(game.score);
                     for (const char ch : msg)
                         frame.push_back(std::string(1, ch));
                     col += msg.length() - 1;
                 }
-                else if (col == 2 * game.board.width + 8 && row == 21)
+                else if (col == 2 * scale * game.board.width + 8 && row == 21)
                 {
                     std::string msg = "Lines Cleared:       " + std::to_string(game.lines_cleared);
                     for (const char ch : msg)
@@ -224,10 +225,10 @@ namespace tetris
                 }
 
                 /* Board content */
-                else if (row <= game.board.height && col <= 2 * game.board.width)
+                else if (row <=  scale * game.board.height && col <= 2 * scale * game.board.width)
                 {
-                    int b_row = row - 1;
-                    int b_col = (col - 1) / 2;
+                    int b_row = (row - 1) / scale;
+                    int b_col = (col - 1) / (2 * scale);
                     unsigned int b_idx = b_row * game.board.width + b_col;
 
                     bool is_falling = false;

@@ -39,7 +39,7 @@ int main()
     // Hide cursor
     std::cout << "\x1b[?25l" << std::flush;
 
-    tetris::Size board_size = {20, 30};
+    tetris::Size board_size = {10, 15};
     tetris::Game game;
     tetris::initialize_game(game, board_size.width, board_size.height);
 
