@@ -8,6 +8,12 @@
 
 namespace tetris
 {
+    struct Size
+    {
+        unsigned int width;
+        unsigned int height;
+    };
+    
     enum class GameState
     {
         Uninitialized,
@@ -20,11 +26,12 @@ namespace tetris
     struct Game
     {
         Board board;
+        unsigned int scale;
         Piece curr_piece;
         Piece next_piece;
 
-        int score;
-        int lines_cleared;
+        int score = 0;
+        int lines_cleared = 0;
         std::chrono::duration<double> gravity_elapsed;
 
         GameState state = GameState::Uninitialized;
@@ -33,9 +40,10 @@ namespace tetris
         int total_lines_cleared = 0;
     };
 
-    void initialize_game(Game &game, int width, int height);
+    void initialize_game(Game &game, Size board_size, unsigned int scale = 2);
 
-    void handle_input(Game &game, InputAction action);
+    // Returns whether or not to render the complete frame again after handling
+    bool handle_input(Game &game, InputAction action);
 
-    void update_game(Game &game, std::chrono::duration<double> elapsed);
+    void update_game(Game &game);
 }

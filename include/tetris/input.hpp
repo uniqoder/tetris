@@ -12,7 +12,9 @@ namespace tetris
         Drop,
         TogglePause,
         Quit,
-        Restart
+        Restart,
+        ScaleUp,
+        ScaleDown
     };
 
     InputAction get_input();

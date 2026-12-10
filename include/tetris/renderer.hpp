@@ -9,12 +9,6 @@
 
 namespace tetris
 {
-    struct Size
-    {
-        unsigned int width;
-        unsigned int height;
-    };
-
     struct Renderer
     {
         Size size;
@@ -28,4 +22,7 @@ namespace tetris
     void initialize_renderer(Renderer &renderer, Size frame_size);
 
     void render(Renderer &renderer, const Game &game);
+
+    void hide_cursor();
+    void show_cursor();
 }

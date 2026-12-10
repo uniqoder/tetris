@@ -40,6 +40,10 @@ namespace tetris
             return InputAction::Quit;
         case 'r':
             return InputAction::Restart;
+        case '+':
+            return InputAction::ScaleUp;
+        case '-':
+            return InputAction::ScaleDown;
         default:
             return InputAction::None;
         }

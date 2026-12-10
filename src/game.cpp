@@ -7,12 +7,15 @@
 
 namespace tetris
 {
+    auto previous_frame = std::chrono::steady_clock::now();
     constexpr std::chrono::duration<double> gravity_interval{0.25};
 
     int get_score(int total_lines_cleared, int lines);
 
-    void initialize_game(Game &game, int width, int height) {
+    void initialize_game(Game &game, Size board_size, unsigned int scale) {
         srand(time(0));
+        int width = board_size.width / scale;
+        int height = board_size.height / scale;
 
         PieceType curr_piece_type = PieceType(rand() % (PieceType::L + 1));
         PieceType next_piece_type = PieceType(rand() % (PieceType::L + 1));
@@ -23,6 +26,7 @@ namespace tetris
         game.board.height = height;
         game.board.cells.assign(height * width, {false, PieceType::I});
         game.gravity_elapsed = std::chrono::duration<double>::zero();
+        game.scale = scale;
 
         if (game.score >= game.high_score)
             game.high_score = game.score;
@@ -63,7 +67,7 @@ namespace tetris
         }
     }
 
-    void handle_input(Game &game, InputAction action) {
+    bool handle_input(Game &game, InputAction action) {
         Piece next;
 
         switch (action)
@@ -102,10 +106,30 @@ namespace tetris
             lock_piece(game);
             break;
         }
+        case InputAction::TogglePause: {
+            if (game.state == GameState::Running)
+                game.state = GameState::Paused;
+            else if (game.state == GameState::Paused)
+                game.state = GameState::Running;
+            break;
+        }
+        case InputAction::Quit: {
+            Size board_size = {game.board.width * game.scale, game.board.height * game.scale};
+            tetris::initialize_game(game, board_size, game.scale); // Reinitialize game once before quiting to handle high score
+            game.state = tetris::GameState::Quitted;
+            break;
+        }
+        case tetris::InputAction::Restart: {
+            Size board_size = {game.board.width * game.scale, game.board.height * game.scale};
+            tetris::initialize_game(game, board_size, game.scale);
+            return true;
+        }
         
         default:
             break;
         }
+
+        return false;
     }
 
     // Helper
@@ -125,7 +149,11 @@ namespace tetris
         return base_points * level;
     }
 
-    void update_game(Game &game, std::chrono::duration<double> elapsed) {
+    void update_game(Game &game) {
+        auto curr_frame = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration<double>(curr_frame - previous_frame);
+        previous_frame = curr_frame;
+
         game.gravity_elapsed += elapsed;
         if (game.gravity_elapsed < gravity_interval)
             return;

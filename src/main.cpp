@@ -6,9 +6,9 @@
 #include <chrono>
 #include <thread>
 
-#define FPS 30
 #define MIN_ROWS 32
 #define MIN_COLUMNS 80
+#define MAX_SCALE 4
 
 tetris::Size take_terminal_size()
 {
@@ -28,82 +28,66 @@ tetris::Size take_terminal_size()
     return size;
 }
 
+bool handle_terminal_resizing(tetris::Size &terminal_size, tetris::Renderer &renderer) {
+    auto new_size = take_terminal_size();
+    if (new_size.width == 0 || new_size.height == 0)
+    {
+        terminal_size = new_size;
+        return false;
+    } else if (terminal_size.width != new_size.width || terminal_size.height != new_size.height)
+    {
+        terminal_size = new_size;
+        tetris::initialize_renderer(renderer, new_size);
+    }
+
+    return true;
+}
+
 int main()
 {
     auto terminal_size = take_terminal_size();
     if (terminal_size.width == 0 || terminal_size.height == 0)
-    {
         return 1;
-    }
 
-    // Hide cursor
-    std::cout << "\x1b[?25l" << std::flush;
-
-    tetris::Size board_size = {10, 15};
+    unsigned int scale = 2;
+    tetris::Size board_size = {16, 30};
     tetris::Game game;
-    tetris::initialize_game(game, board_size.width, board_size.height);
+    tetris::initialize_game(game, board_size, scale);
 
     tetris::Renderer renderer;
     tetris::initialize_renderer(renderer, terminal_size);
-
-    // Frame limiting
-    const auto frame_duration = std::chrono::duration<double>(1.0 / FPS);
-    auto previous_frame = std::chrono::steady_clock::now();
+    tetris::hide_cursor();
 
     // State
     bool invalid_size = false;
-
+    
     // Game loop
     while (game.state != tetris::GameState::Quitted)
     {
         // Handle terminal resizing
-        auto new_size = take_terminal_size();
-        if (new_size.width == 0 || new_size.height == 0)
-        {
-            terminal_size = new_size;
+        if (!handle_terminal_resizing(terminal_size, renderer)) {
             invalid_size = true;
             break;
-        } else if (terminal_size.width != new_size.width || terminal_size.height != new_size.height)
-        {
-            terminal_size = new_size;
-            tetris::initialize_renderer(renderer, new_size);
         }
-
-        auto frame_start = std::chrono::steady_clock::now();
-        auto delta_time = std::chrono::duration<double>(frame_start - previous_frame);
-        previous_frame = frame_start;
 
         auto action = tetris::get_input();
+        if (tetris::handle_input(game, action))
+            renderer.rerender = true;
 
         if (game.state == tetris::GameState::Running)
-        {
-            tetris::handle_input(game, action);
-            tetris::update_game(game, delta_time);
+            tetris::update_game(game);
 
-            if (action == tetris::InputAction::TogglePause)
-                game.state = tetris::GameState::Paused;
-        }
-        else if (action == tetris::InputAction::TogglePause && game.state == tetris::GameState::Paused)
-            game.state = tetris::GameState::Running;
-
-        if (action == tetris::InputAction::Quit)
-        {
-            tetris::initialize_game(game, board_size.width, board_size.height); // Reinitialize game once before quiting to handle hifh score
-            game.state = tetris::GameState::Quitted;
-        }
-        else if (action == tetris::InputAction::Restart)
-        {
-            tetris::initialize_game(game, board_size.width, board_size.height);
-            renderer.rerender = true;
+        if (action == tetris::InputAction::ScaleUp && scale < MAX_SCALE) {
+            scale++;
+            tetris::initialize_game(game, board_size, scale);
+            tetris::initialize_renderer(renderer, terminal_size);
+        } else if (action == tetris::InputAction::ScaleDown && scale > 1) {
+            scale--;
+            tetris::initialize_game(game, board_size, scale);
+            tetris::initialize_renderer(renderer, terminal_size);
         }
 
         tetris::render(renderer, game);
-
-        auto frame_end = std::chrono::steady_clock::now();
-        auto elapsed = frame_end - frame_start;
-
-        if (elapsed < frame_duration)
-            std::this_thread::sleep_for(frame_duration - elapsed);
     }
 
     // Clear screen and print stats
@@ -114,9 +98,7 @@ int main()
               << "Stats:\n"
               << "  Highest Score: " << game.high_score << "\n"
               << "  Total Lines Cleared: " << game.total_lines_cleared << "\n";
-    
-    // Show cursor
-    std::cout << "\x1b[?25h" << std::flush;
+    tetris::show_cursor();
 
     return 0;
 }
