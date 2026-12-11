@@ -3,7 +3,6 @@
 #include "tetris/game.hpp"
 
 #include <iostream>
-#include <chrono>
 #include <thread>
 
 #define MIN_ROWS 32

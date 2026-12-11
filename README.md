@@ -22,6 +22,8 @@ A terminal-based Tetris game written in C++.
 | Pause / Unpause | `P` |
 | Restart | `R` |
 | Quit | `X` |
+| Scale Up | `+` |
+| Scale Down | `-` |
 
 ## Build
 
