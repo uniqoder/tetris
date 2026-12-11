@@ -101,6 +101,8 @@ namespace tetris
             }
             break;
         case InputAction::Drop: {
+            if (game.state != GameState::Running)
+                break;
             drop_piece(game.board, game.curr_piece);
             game.gravity_elapsed = std::chrono::duration<double>::zero();
             lock_piece(game);
