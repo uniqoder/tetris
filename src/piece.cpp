@@ -102,10 +102,14 @@ namespace tetris
 
     void rotate_piece(Piece &piece)
     {
+        const int rotation_size = piece.type == PieceType::I || piece.type == PieceType::O
+                                     ? PIECE_SIZE
+                                     : PIECE_SIZE - 1;
+
         // Transpose
-        for (int row = 0; row < PIECE_SIZE; row++)
+        for (int row = 0; row < rotation_size; row++)
         {
-            for (int col = row + 1; col < PIECE_SIZE; col++)
+            for (int col = row + 1; col < rotation_size; col++)
             {
                 int temp = piece.shape[row][col];
                 piece.shape[row][col] = piece.shape[col][row];
@@ -114,13 +118,13 @@ namespace tetris
         }
 
         // Reverse each row
-        for (int row = 0; row < PIECE_SIZE; row++)
+        for (int row = 0; row < rotation_size; row++)
         {
-            for (int col = 0; col < PIECE_SIZE / 2; col++)
+            for (int col = 0; col < rotation_size / 2; col++)
             {
                 int temp = piece.shape[row][col];
-                piece.shape[row][col] = piece.shape[row][PIECE_SIZE - 1 - col];
-                piece.shape[row][PIECE_SIZE - 1 - col] = temp;
+                piece.shape[row][col] = piece.shape[row][rotation_size - 1 - col];
+                piece.shape[row][rotation_size - 1 - col] = temp;
             }
         }
     }

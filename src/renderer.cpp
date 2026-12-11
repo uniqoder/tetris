@@ -152,6 +152,10 @@ namespace tetris
             const int preview_width = 2 * preview_scale * PIECE_SIZE;
             const int preview_right = preview_left + preview_width + 2;
             const int preview_bottom = piece_top + preview_scale * PIECE_SIZE - 1;
+            const bool uses_four_cell_pivot =
+                game.next_piece.type == PieceType::I || game.next_piece.type == PieceType::O;
+            const int preview_row_offset = uses_four_cell_pivot ? 0 : preview_scale / 2;
+            const int preview_col_offset = uses_four_cell_pivot ? 0 : preview_scale;
 
             set_frame_cell(frame, size, preview_right, preview_top, "╮");
             set_frame_cell(frame, size, preview_right, preview_bottom, "╯");
@@ -169,11 +173,19 @@ namespace tetris
 
             for (int row = 0; row < preview_scale * PIECE_SIZE; ++row)
             {
+                const int piece_row = row - preview_row_offset;
+                if (piece_row < 0 || piece_row >= preview_scale * PIECE_SIZE)
+                    continue;
+
                 for (int col = 0; col < preview_width; ++col)
                 {
-                    int piece_row = row / preview_scale;
-                    int piece_col = col / (2 * preview_scale);
-                    if (game.next_piece.shape[piece_row][piece_col] == 1)
+                    const int piece_col_position = col - preview_col_offset;
+                    if (piece_col_position < 0 || piece_col_position >= preview_width)
+                        continue;
+
+                    const int shape_row = piece_row / preview_scale;
+                    const int shape_col = piece_col_position / (2 * preview_scale);
+                    if (game.next_piece.shape[shape_row][shape_col] == 1)
                         set_frame_cell(frame, size, preview_left + col, piece_top + row,
                                        get_block_color(game.next_piece.type) + "█" + COLOR_RESET);
                 }
