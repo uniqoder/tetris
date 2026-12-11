@@ -1,5 +1,6 @@
 #include "tetris/renderer.hpp"
 #include "tetris/piece.hpp"
+#include "tetris/game.hpp"
 
 #include <Windows.h>
 #include <string>
@@ -13,6 +14,7 @@
 #define COLOR_CYAN "\033[36m"
 #define COLOR_WHITE "\033[37m"
 #define COLOR_RESET "\033[0m"
+#define COLOR_BRIGHT_BLACK "\033[90m"
 
 namespace tetris
 {
@@ -67,11 +69,33 @@ namespace tetris
         }
     }
 
+    // Helper: defined in game.cpp
+    void drop_piece(const Board &board, Piece &piece);
+
+    // Helper
+    bool is_piece_at(const Piece &piece, int x, int y) {
+        if (y >= piece.y && y < piece.y + PIECE_SIZE &&
+            x >= piece.x && x < piece.x + PIECE_SIZE)
+        {
+            int p_row = y - piece.y;
+            int p_col = x - piece.x;
+            return piece.shape[p_row][p_col] == 1;
+        }
+        return false;
+    }
+
     // Helper
     std::vector<std::string> construct_frame(Size size, const Game &game)
     {
+        Piece falling {};
+        Piece ghost {};
+        if (game.state == GameState::Running || game.state == GameState::Paused) {
+            falling = game.curr_piece;
+            ghost = game.curr_piece;
+            drop_piece(game.board, ghost);
+        }
+
         auto scale = game.scale;
-        const Piece falling = game.state == GameState::Running || game.state == GameState::Paused ? game.curr_piece : Piece{};
         std::vector<std::string> frame;
         frame.reserve(static_cast<size_t>(size.height) * (size.width + 1));
 
@@ -238,19 +262,13 @@ namespace tetris
                     int b_col = (col - 1) / (2 * scale);
                     unsigned int b_idx = b_row * game.board.width + b_col;
 
-                    bool is_falling = false;
-                    if (b_row >= falling.y &&
-                        b_row < falling.y + PIECE_SIZE &&
-                        b_col >= falling.x &&
-                        b_col < falling.x + PIECE_SIZE)
-                    {
-                        int p_row = b_row - falling.y;
-                        int p_col = b_col - falling.x;
-                        is_falling = falling.shape[p_row][p_col] == 1;
-                    }
+                    bool is_falling = is_piece_at(falling, b_col, b_row);
+                    bool is_ghost = is_piece_at(ghost, b_col, b_row);
 
                     if (is_falling)
                         frame.push_back(get_block_color(falling.type) + "█" + COLOR_RESET);
+                    else if (is_ghost)
+                        frame.push_back(COLOR_BRIGHT_BLACK + std::string("█") + COLOR_RESET);
                     else if (b_idx < game.board.cells.size() && game.board.cells[b_idx].is_filled)
                         frame.push_back(get_block_color(game.board.cells[b_idx].type) + "█" + COLOR_RESET);
                     else
