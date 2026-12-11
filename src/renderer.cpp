@@ -84,204 +84,179 @@ namespace tetris
         return false;
     }
 
-    // Helper
-    std::vector<std::string> construct_frame(Size size, const Game &game)
+    namespace
     {
-        Piece falling {};
-        Piece ghost {};
-        if (game.state == GameState::Running || game.state == GameState::Paused) {
-            falling = game.curr_piece;
-            ghost = game.curr_piece;
-            drop_piece(game.board, ghost);
+        void set_frame_cell(std::vector<std::string> &frame, Size size, int col, int row, const std::string &value)
+        {
+            if (col < 0 || row < 0 || col >= static_cast<int>(size.width) || row >= static_cast<int>(size.height))
+                return;
+
+            frame[static_cast<size_t>(row) * (size.width + 1) + col] = value;
         }
 
-        auto scale = game.scale;
-        std::vector<std::string> frame;
-        frame.reserve(static_cast<size_t>(size.height) * (size.width + 1));
-
-        for (int row = 0; row < size.height; row++)
+        void draw_text(std::vector<std::string> &frame, Size size, int col, int row, const std::string &text)
         {
-            for (int col = 0; col < size.width; col++)
+            for (const char ch : text)
             {
-                /* Board boarder */
-                if (row == 0 && col == 0)
-                    frame.push_back("╭");
-                else if (row == 0 && col == 2 * scale * game.board.width + 1)
-                    frame.push_back("╮");
-                else if (row == scale * game.board.height + 1 && col == 0)
-                    frame.push_back("╰");
-                else if (row == scale * game.board.height + 1 && col == 2 * scale * game.board.width + 1)
-                    frame.push_back("╯");
-                else if (row <= scale * game.board.height + 1 && (col == 0 || col == 2 * scale * game.board.width + 1))
-                    frame.push_back("│");
-                else if (col <= 2 * scale * game.board.width + 1 && (row == 0 || row == scale * game.board.height + 1))
-                    frame.push_back("─");
+                set_frame_cell(frame, size, col++, row, std::string(1, ch));
+            }
+        }
 
-                /* UI */
-                else if (col == 2 * scale * game.board.width + 4 && row == scale * game.board.height - 2 && (game.state == GameState::GameOver || game.state == GameState::Paused))
-                {
-                    std::string msg;
-                    if (game.state == GameState::GameOver)
-                        msg = "GAMEOVER!";
-                    else if (game.state == GameState::Paused)
-                        msg = "PAUSED!";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
+        void draw_board_border(std::vector<std::string> &frame, Size size, int board_right, int board_bottom)
+        {
+            set_frame_cell(frame, size, 0, 0, "╭");
+            set_frame_cell(frame, size, board_right + 1, 0, "╮");
+            set_frame_cell(frame, size, 0, board_bottom, "╰");
+            set_frame_cell(frame, size, board_right + 1, board_bottom, "╯");
 
-                // Title
-                else if (col == 2 * scale * game.board.width + 4 && row == 0)
-                {
-                    std::string msg = " _____    _        _     ";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 4 && row == 1)
-                {
-                    std::string msg = "|_   _|__| |_ _ __(_)___ ";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 4 && row == 2)
-                {
-                    std::string msg = "  | |/ _ \\ __| '__| / __|";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 4 && row == 3)
-                {
-                    std::string msg = "  | |  __/ |_| |  | \\__ \\";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 4 && row == 4)
-                {
-                    std::string msg = "  |_|\\___|\\__|_|  |_|___/";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-
-                // Controls
-                else if (col == 2 * scale * game.board.width + 4 && row == 10)
-                {
-                    std::string msg = "CONTROLS:";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 11)
-                {
-                    std::string msg = "Left/Right:        A/D";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 12)
-                {
-                    std::string msg = "Rotate:              W";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 13)
-                {
-                    std::string msg = "Speed Up:            S";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 14)
-                {
-                    std::string msg = "Drop:            SPACE";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 15)
-                {
-                    std::string msg = "Pause/Unpause:       P";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 16)
-                {
-                    std::string msg = "Scale:             +/-";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 17)
-                {
-                    std::string msg = "Restart:             R";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 18)
-                {
-                    std::string msg = "Quit:                X";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-
-                // Stats
-                else if (col == 2 * scale * game.board.width + 4 && row == 20)
-                {
-                    std::string msg = "STATS:";
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 21)
-                {
-                    std::string msg = "Score:               " + std::to_string(game.score);
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-                else if (col == 2 * scale * game.board.width + 8 && row == 22)
-                {
-                    std::string msg = "Lines Cleared:       " + std::to_string(game.lines_cleared);
-                    for (const char ch : msg)
-                        frame.push_back(std::string(1, ch));
-                    col += msg.length() - 1;
-                }
-
-                /* Board content */
-                else if (row <=  scale * game.board.height && col <= 2 * scale * game.board.width)
-                {
-                    int b_row = (row - 1) / scale;
-                    int b_col = (col - 1) / (2 * scale);
-                    unsigned int b_idx = b_row * game.board.width + b_col;
-
-                    bool is_falling = is_piece_at(falling, b_col, b_row);
-                    bool is_ghost = is_piece_at(ghost, b_col, b_row);
-
-                    if (is_falling)
-                        frame.push_back(get_block_color(falling.type) + "█" + COLOR_RESET);
-                    else if (is_ghost)
-                        frame.push_back(COLOR_BRIGHT_BLACK + std::string("█") + COLOR_RESET);
-                    else if (b_idx < game.board.cells.size() && game.board.cells[b_idx].is_filled)
-                        frame.push_back(get_block_color(game.board.cells[b_idx].type) + "█" + COLOR_RESET);
-                    else
-                        frame.push_back(col % 2 == 0 ? "." : " ");
-                }
-
-                else
-                    frame.push_back(" ");
+            for (int col = 1; col <= board_right; ++col)
+            {
+                set_frame_cell(frame, size, col, 0, "─");
+                set_frame_cell(frame, size, col, board_bottom, "─");
             }
 
-            if (row + 1 < size.height)
-                frame.push_back("\n");
+            for (int row = 1; row < board_bottom; ++row)
+            {
+                set_frame_cell(frame, size, 0, row, "│");
+                set_frame_cell(frame, size, board_right + 1, row, "│");
+            }
         }
+
+        void draw_game_status(std::vector<std::string> &frame, Size size, const Game &game, int board_right, int board_bottom)
+        {
+            if (game.state == GameState::GameOver)
+                draw_text(frame, size, board_right + 4, board_bottom - 3, "GAMEOVER!");
+            else if (game.state == GameState::Paused)
+                draw_text(frame, size, board_right + 4, board_bottom - 3, "PAUSED!");
+        }
+
+        void draw_title(std::vector<std::string> &frame, Size size, int board_right)
+        {
+            const std::string title[] = {
+                " _____    _        _     ",
+                "|_   _|__| |_ _ __(_)___ ",
+                "  | |/ _ \\ __| '__| / __|",
+                "  | |  __/ |_| |  | \\__ \\",
+                "  |_|\\___|\\__|_|  |_|___/"};
+
+            for (int row = 0; row < static_cast<int>(std::size(title)); ++row)
+                draw_text(frame, size, board_right + 4, row, title[row]);
+        }
+
+        void draw_next_piece(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+        {
+            constexpr int preview_scale = 2;
+            constexpr int preview_top = 6;
+            constexpr int piece_top = 9;
+            const int preview_left = board_right + 6;
+            const int preview_width = 2 * preview_scale * PIECE_SIZE;
+            const int preview_right = preview_left + preview_width + 2;
+            const int preview_bottom = piece_top + preview_scale * PIECE_SIZE - 1;
+
+            set_frame_cell(frame, size, preview_right, preview_top, "╮");
+            set_frame_cell(frame, size, preview_right, preview_bottom, "╯");
+            for (int col = board_right + 1; col < preview_right; ++col)
+            {
+                set_frame_cell(frame, size, col, preview_top, "─");
+                set_frame_cell(frame, size, col, preview_bottom, "─");
+            }
+            set_frame_cell(frame, size, board_right + 1, preview_top, "├");
+            set_frame_cell(frame, size, board_right + 1, preview_bottom, "├");
+            for (int row = preview_top + 1; row < preview_bottom; ++row)
+                set_frame_cell(frame, size, preview_right, row, "│");
+
+            draw_text(frame, size, board_right + 10, preview_top + 1, "NEXT:");
+
+            for (int row = 0; row < preview_scale * PIECE_SIZE; ++row)
+            {
+                for (int col = 0; col < preview_width; ++col)
+                {
+                    int piece_row = row / preview_scale;
+                    int piece_col = col / (2 * preview_scale);
+                    if (game.next_piece.shape[piece_row][piece_col] == 1)
+                        set_frame_cell(frame, size, preview_left + col, piece_top + row,
+                                       get_block_color(game.next_piece.type) + "█" + COLOR_RESET);
+                }
+            }
+        }
+
+        void draw_controls(std::vector<std::string> &frame, Size size, int board_right)
+        {
+            draw_text(frame, size, board_right + 32, 7, "CONTROLS:");
+            draw_text(frame, size, board_right + 34, 8, "Left/Right:        A/D");
+            draw_text(frame, size, board_right + 34, 9, "Rotate:              W");
+            draw_text(frame, size, board_right + 34, 10, "Speed Up:            S");
+            draw_text(frame, size, board_right + 34, 11, "Drop:            SPACE");
+            draw_text(frame, size, board_right + 34, 12, "Pause/Unpause:       P");
+            draw_text(frame, size, board_right + 34, 13, "Scale:             +/-");
+            draw_text(frame, size, board_right + 34, 14, "Restart:             R");
+            draw_text(frame, size, board_right + 34, 15, "Quit:                X");
+        }
+
+        void draw_stats(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+        {
+            draw_text(frame, size, board_right + 4, 24, "STATS:");
+            draw_text(frame, size, board_right + 6, 25, "Score:               " + std::to_string(game.score));
+            draw_text(frame, size, board_right + 6, 26, "Lines Cleared:       " + std::to_string(game.lines_cleared));
+        }
+
+        void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game, int scale, int board_right, int board_bottom)
+        {
+            Piece falling {};
+            Piece ghost {};
+            if (game.state == GameState::Running || game.state == GameState::Paused)
+            {
+                falling = game.curr_piece;
+                ghost = game.curr_piece;
+                drop_piece(game.board, ghost);
+            }
+
+            for (int row = 1; row < board_bottom; ++row)
+            {
+                for (int col = 1; col <= board_right; ++col)
+                {
+                    int board_row = (row - 1) / scale;
+                    int board_col = (col - 1) / (2 * scale);
+                    size_t board_index = static_cast<size_t>(board_row) * game.board.width + board_col;
+
+                    if (is_piece_at(falling, board_col, board_row))
+                        set_frame_cell(frame, size, col, row, get_block_color(falling.type) + "█" + COLOR_RESET);
+                    else if (is_piece_at(ghost, board_col, board_row))
+                        set_frame_cell(frame, size, col, row, COLOR_BRIGHT_BLACK + std::string("█") + COLOR_RESET);
+                    else if (board_index < game.board.cells.size() && game.board.cells[board_index].is_filled)
+                        set_frame_cell(frame, size, col, row, get_block_color(game.board.cells[board_index].type) + "█" + COLOR_RESET);
+                    else
+                        set_frame_cell(frame, size, col, row, col % 2 == 0 ? "." : " ");
+                }
+            }
+        }
+    }
+
+    std::vector<std::string> construct_frame(Size size, const Game &game)
+    {
+        const int scale = game.scale;
+        const int board_width = game.board.width;
+        const int board_height = game.board.height;
+        const int board_right = 2 * scale * board_width;
+        const int board_bottom = scale * board_height + 1;
+
+        std::vector<std::string> frame;
+        frame.reserve(static_cast<size_t>(size.height) * (size.width + 1));
+        for (unsigned int row = 0; row < size.height; ++row)
+        {
+            for (unsigned int col = 0; col < size.width; ++col)
+                frame.emplace_back(" ");
+            if (row + 1 < size.height)
+                frame.emplace_back("\n");
+        }
+
+        draw_board_border(frame, size, board_right, board_bottom);
+        draw_game_status(frame, size, game, board_right, board_bottom);
+        draw_title(frame, size, board_right);
+        draw_next_piece(frame, size, game, board_right);
+        draw_controls(frame, size, board_right);
+        draw_stats(frame, size, game, board_right);
+        draw_board_contents(frame, size, game, scale, board_right, board_bottom);
 
         return frame;
     }
