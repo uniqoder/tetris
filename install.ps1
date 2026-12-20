@@ -4,6 +4,19 @@ $downloadUrl = "https://github.com/uniqoder/tetris/releases/download/v1.0.0/tetr
 $installDir = Join-Path $env:LOCALAPPDATA "Tetris"
 $exePath = Join-Path $installDir "tetris.exe"
 
+$width = $Host.UI.RawUI.WindowSize.Width
+$height = $Host.UI.RawUI.WindowSize.Height
+
+$minWidth = 100
+$minHeight = 32
+
+if ($width -lt $minWidth -or $height -lt $minHeight) {
+    Write-Host "Terminal is too small!" -ForegroundColor Red
+    Write-Host "Minimum size: ${minWidth}x${minHeight}"
+    Write-Host "Current size: ${width}x${height}"
+    return
+}
+
 try {
     Write-Host "`nDownloading Tetris..." -ForegroundColor Cyan
 
