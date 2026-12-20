@@ -73,7 +73,8 @@ namespace tetris
     void drop_piece(const Board &board, Piece &piece);
 
     // Helper
-    bool is_piece_at(const Piece &piece, int x, int y) {
+    bool is_piece_at(const Piece &piece, int x, int y)
+    {
         if (y >= piece.y && y < piece.y + PIECE_SIZE &&
             x >= piece.x && x < piece.x + PIECE_SIZE)
         {
@@ -84,162 +85,159 @@ namespace tetris
         return false;
     }
 
-    namespace
+    void set_frame_cell(std::vector<std::string> &frame, Size size, int col, int row, const std::string &value)
     {
-        void set_frame_cell(std::vector<std::string> &frame, Size size, int col, int row, const std::string &value)
-        {
-            if (col < 0 || row < 0 || col >= static_cast<int>(size.width) || row >= static_cast<int>(size.height))
-                return;
+        if (col < 0 || row < 0 || col >= int(size.width) || row >= int(size.height))
+            return;
 
-            frame[static_cast<size_t>(row) * (size.width + 1) + col] = value;
+        frame[size_t(row) * (size.width + 1) + col] = value;
+    }
+
+    void draw_text(std::vector<std::string> &frame, Size size, int col, int row, const std::string &text)
+    {
+        for (const char ch : text)
+        {
+            set_frame_cell(frame, size, col++, row, std::string(1, ch));
+        }
+    }
+
+    void draw_board_border(std::vector<std::string> &frame, Size size, int board_right, int board_bottom)
+    {
+        set_frame_cell(frame, size, 0, 0, "╭");
+        set_frame_cell(frame, size, board_right + 1, 0, "╮");
+        set_frame_cell(frame, size, 0, board_bottom, "╰");
+        set_frame_cell(frame, size, board_right + 1, board_bottom, "╯");
+
+        for (int col = 1; col <= board_right; ++col)
+        {
+            set_frame_cell(frame, size, col, 0, "─");
+            set_frame_cell(frame, size, col, board_bottom, "─");
         }
 
-        void draw_text(std::vector<std::string> &frame, Size size, int col, int row, const std::string &text)
+        for (int row = 1; row < board_bottom; ++row)
         {
-            for (const char ch : text)
-            {
-                set_frame_cell(frame, size, col++, row, std::string(1, ch));
-            }
+            set_frame_cell(frame, size, 0, row, "│");
+            set_frame_cell(frame, size, board_right + 1, row, "│");
         }
+    }
 
-        void draw_board_border(std::vector<std::string> &frame, Size size, int board_right, int board_bottom)
+    void draw_game_status(std::vector<std::string> &frame, Size size, const Game &game, int board_right, int board_bottom)
+    {
+        if (game.state == GameState::GameOver)
+            draw_text(frame, size, board_right + 4, board_bottom - 3, "GAMEOVER!");
+        else if (game.state == GameState::Paused)
+            draw_text(frame, size, board_right + 4, board_bottom - 3, "PAUSED!");
+    }
+
+    void draw_title(std::vector<std::string> &frame, Size size, int board_right)
+    {
+        const std::string title[] = {
+            " _____    _        _     ",
+            "|_   _|__| |_ _ __(_)___ ",
+            "  | |/ _ \\ __| '__| / __|",
+            "  | |  __/ |_| |  | \\__ \\",
+            "  |_|\\___|\\__|_|  |_|___/"};
+
+        for (int row = 0; row < int(std::size(title)); ++row)
+            draw_text(frame, size, board_right + 4, row, title[row]);
+    }
+
+    void draw_next_piece(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+    {
+        constexpr int preview_scale = 2;
+        constexpr int preview_top = 6;
+        constexpr int piece_top = 9;
+        const int preview_left = board_right + 6;
+        const int preview_width = 2 * preview_scale * PIECE_SIZE;
+        const int preview_right = preview_left + preview_width + 2;
+        const int preview_bottom = piece_top + preview_scale * PIECE_SIZE - 1;
+        const bool uses_four_cell_pivot =
+            game.next_piece.type == PieceType::I || game.next_piece.type == PieceType::O;
+        const int preview_row_offset = uses_four_cell_pivot ? 0 : preview_scale / 2;
+        const int preview_col_offset = uses_four_cell_pivot ? 0 : preview_scale;
+
+        set_frame_cell(frame, size, preview_right, preview_top, "╮");
+        set_frame_cell(frame, size, preview_right, preview_bottom, "╯");
+        for (int col = board_right + 1; col < preview_right; ++col)
         {
-            set_frame_cell(frame, size, 0, 0, "╭");
-            set_frame_cell(frame, size, board_right + 1, 0, "╮");
-            set_frame_cell(frame, size, 0, board_bottom, "╰");
-            set_frame_cell(frame, size, board_right + 1, board_bottom, "╯");
-
-            for (int col = 1; col <= board_right; ++col)
-            {
-                set_frame_cell(frame, size, col, 0, "─");
-                set_frame_cell(frame, size, col, board_bottom, "─");
-            }
-
-            for (int row = 1; row < board_bottom; ++row)
-            {
-                set_frame_cell(frame, size, 0, row, "│");
-                set_frame_cell(frame, size, board_right + 1, row, "│");
-            }
+            set_frame_cell(frame, size, col, preview_top, "─");
+            set_frame_cell(frame, size, col, preview_bottom, "─");
         }
+        set_frame_cell(frame, size, board_right + 1, preview_top, "├");
+        set_frame_cell(frame, size, board_right + 1, preview_bottom, "├");
+        for (int row = preview_top + 1; row < preview_bottom; ++row)
+            set_frame_cell(frame, size, preview_right, row, "│");
 
-        void draw_game_status(std::vector<std::string> &frame, Size size, const Game &game, int board_right, int board_bottom)
+        draw_text(frame, size, board_right + 10, preview_top + 1, "NEXT:");
+
+        for (int row = 0; row < preview_scale * PIECE_SIZE; ++row)
         {
-            if (game.state == GameState::GameOver)
-                draw_text(frame, size, board_right + 4, board_bottom - 3, "GAMEOVER!");
-            else if (game.state == GameState::Paused)
-                draw_text(frame, size, board_right + 4, board_bottom - 3, "PAUSED!");
-        }
+            const int piece_row = row - preview_row_offset;
+            if (piece_row < 0 || piece_row >= preview_scale * PIECE_SIZE)
+                continue;
 
-        void draw_title(std::vector<std::string> &frame, Size size, int board_right)
-        {
-            const std::string title[] = {
-                " _____    _        _     ",
-                "|_   _|__| |_ _ __(_)___ ",
-                "  | |/ _ \\ __| '__| / __|",
-                "  | |  __/ |_| |  | \\__ \\",
-                "  |_|\\___|\\__|_|  |_|___/"};
-
-            for (int row = 0; row < static_cast<int>(std::size(title)); ++row)
-                draw_text(frame, size, board_right + 4, row, title[row]);
-        }
-
-        void draw_next_piece(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
-        {
-            constexpr int preview_scale = 2;
-            constexpr int preview_top = 6;
-            constexpr int piece_top = 9;
-            const int preview_left = board_right + 6;
-            const int preview_width = 2 * preview_scale * PIECE_SIZE;
-            const int preview_right = preview_left + preview_width + 2;
-            const int preview_bottom = piece_top + preview_scale * PIECE_SIZE - 1;
-            const bool uses_four_cell_pivot =
-                game.next_piece.type == PieceType::I || game.next_piece.type == PieceType::O;
-            const int preview_row_offset = uses_four_cell_pivot ? 0 : preview_scale / 2;
-            const int preview_col_offset = uses_four_cell_pivot ? 0 : preview_scale;
-
-            set_frame_cell(frame, size, preview_right, preview_top, "╮");
-            set_frame_cell(frame, size, preview_right, preview_bottom, "╯");
-            for (int col = board_right + 1; col < preview_right; ++col)
+            for (int col = 0; col < preview_width; ++col)
             {
-                set_frame_cell(frame, size, col, preview_top, "─");
-                set_frame_cell(frame, size, col, preview_bottom, "─");
-            }
-            set_frame_cell(frame, size, board_right + 1, preview_top, "├");
-            set_frame_cell(frame, size, board_right + 1, preview_bottom, "├");
-            for (int row = preview_top + 1; row < preview_bottom; ++row)
-                set_frame_cell(frame, size, preview_right, row, "│");
-
-            draw_text(frame, size, board_right + 10, preview_top + 1, "NEXT:");
-
-            for (int row = 0; row < preview_scale * PIECE_SIZE; ++row)
-            {
-                const int piece_row = row - preview_row_offset;
-                if (piece_row < 0 || piece_row >= preview_scale * PIECE_SIZE)
+                const int piece_col_position = col - preview_col_offset;
+                if (piece_col_position < 0 || piece_col_position >= preview_width)
                     continue;
 
-                for (int col = 0; col < preview_width; ++col)
-                {
-                    const int piece_col_position = col - preview_col_offset;
-                    if (piece_col_position < 0 || piece_col_position >= preview_width)
-                        continue;
-
-                    const int shape_row = piece_row / preview_scale;
-                    const int shape_col = piece_col_position / (2 * preview_scale);
-                    if (game.next_piece.shape[shape_row][shape_col] == 1)
-                        set_frame_cell(frame, size, preview_left + col, piece_top + row,
-                                       get_block_color(game.next_piece.type) + "█" + COLOR_RESET);
-                }
+                const int shape_row = piece_row / preview_scale;
+                const int shape_col = piece_col_position / (2 * preview_scale);
+                if (game.next_piece.shape[shape_row][shape_col] == 1)
+                    set_frame_cell(frame, size, preview_left + col, piece_top + row,
+                                   get_block_color(game.next_piece.type) + "█" + COLOR_RESET);
             }
         }
+    }
 
-        void draw_controls(std::vector<std::string> &frame, Size size, int board_right)
+    void draw_controls(std::vector<std::string> &frame, Size size, int board_right)
+    {
+        draw_text(frame, size, board_right + 32, 7, "CONTROLS:");
+        draw_text(frame, size, board_right + 34, 8, "Left/Right:        A/D");
+        draw_text(frame, size, board_right + 34, 9, "Rotate:              W");
+        draw_text(frame, size, board_right + 34, 10, "Speed Up:            S");
+        draw_text(frame, size, board_right + 34, 11, "Drop:            SPACE");
+        draw_text(frame, size, board_right + 34, 12, "Pause/Unpause:       P");
+        draw_text(frame, size, board_right + 34, 13, "Scale:             +/-");
+        draw_text(frame, size, board_right + 34, 14, "Restart:             R");
+        draw_text(frame, size, board_right + 34, 15, "Quit:                X");
+    }
+
+    void draw_stats(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+    {
+        draw_text(frame, size, board_right + 4, 24, "STATS:");
+        draw_text(frame, size, board_right + 6, 25, "Score:               " + std::to_string(game.score));
+        draw_text(frame, size, board_right + 6, 26, "Lines Cleared:       " + std::to_string(game.lines_cleared));
+    }
+
+    void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game, int scale, int board_right, int board_bottom)
+    {
+        Piece falling{};
+        Piece ghost{};
+        if (game.state == GameState::Running || game.state == GameState::Paused)
         {
-            draw_text(frame, size, board_right + 32, 7, "CONTROLS:");
-            draw_text(frame, size, board_right + 34, 8, "Left/Right:        A/D");
-            draw_text(frame, size, board_right + 34, 9, "Rotate:              W");
-            draw_text(frame, size, board_right + 34, 10, "Speed Up:            S");
-            draw_text(frame, size, board_right + 34, 11, "Drop:            SPACE");
-            draw_text(frame, size, board_right + 34, 12, "Pause/Unpause:       P");
-            draw_text(frame, size, board_right + 34, 13, "Scale:             +/-");
-            draw_text(frame, size, board_right + 34, 14, "Restart:             R");
-            draw_text(frame, size, board_right + 34, 15, "Quit:                X");
+            falling = game.curr_piece;
+            ghost = game.curr_piece;
+            drop_piece(game.board, ghost);
         }
 
-        void draw_stats(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+        for (int row = 1; row < board_bottom; ++row)
         {
-            draw_text(frame, size, board_right + 4, 24, "STATS:");
-            draw_text(frame, size, board_right + 6, 25, "Score:               " + std::to_string(game.score));
-            draw_text(frame, size, board_right + 6, 26, "Lines Cleared:       " + std::to_string(game.lines_cleared));
-        }
-
-        void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game, int scale, int board_right, int board_bottom)
-        {
-            Piece falling {};
-            Piece ghost {};
-            if (game.state == GameState::Running || game.state == GameState::Paused)
+            for (int col = 1; col <= board_right; ++col)
             {
-                falling = game.curr_piece;
-                ghost = game.curr_piece;
-                drop_piece(game.board, ghost);
-            }
+                int board_row = (row - 1) / scale;
+                int board_col = (col - 1) / (2 * scale);
+                size_t board_index = size_t(board_row) * game.board.width + board_col;
 
-            for (int row = 1; row < board_bottom; ++row)
-            {
-                for (int col = 1; col <= board_right; ++col)
-                {
-                    int board_row = (row - 1) / scale;
-                    int board_col = (col - 1) / (2 * scale);
-                    size_t board_index = static_cast<size_t>(board_row) * game.board.width + board_col;
-
-                    if (is_piece_at(falling, board_col, board_row))
-                        set_frame_cell(frame, size, col, row, get_block_color(falling.type) + "█" + COLOR_RESET);
-                    else if (is_piece_at(ghost, board_col, board_row))
-                        set_frame_cell(frame, size, col, row, COLOR_BRIGHT_BLACK + std::string("█") + COLOR_RESET);
-                    else if (board_index < game.board.cells.size() && game.board.cells[board_index].is_filled)
-                        set_frame_cell(frame, size, col, row, get_block_color(game.board.cells[board_index].type) + "█" + COLOR_RESET);
-                    else
-                        set_frame_cell(frame, size, col, row, col % 2 == 0 ? "." : " ");
-                }
+                if (is_piece_at(falling, board_col, board_row))
+                    set_frame_cell(frame, size, col, row, get_block_color(falling.type) + "█" + COLOR_RESET);
+                else if (is_piece_at(ghost, board_col, board_row))
+                    set_frame_cell(frame, size, col, row, COLOR_BRIGHT_BLACK + std::string("█") + COLOR_RESET);
+                else if (board_index < game.board.cells.size() && game.board.cells[board_index].is_filled)
+                    set_frame_cell(frame, size, col, row, get_block_color(game.board.cells[board_index].type) + "█" + COLOR_RESET);
+                else
+                    set_frame_cell(frame, size, col, row, col % 2 == 0 ? "." : " ");
             }
         }
     }
@@ -253,7 +251,7 @@ namespace tetris
         const int board_bottom = scale * board_height + 1;
 
         std::vector<std::string> frame;
-        frame.reserve(static_cast<size_t>(size.height) * (size.width + 1));
+        frame.reserve(size_t(size.height) * (size.width + 1));
         for (unsigned int row = 0; row < size.height; ++row)
         {
             for (unsigned int col = 0; col < size.width; ++col)
@@ -309,11 +307,13 @@ namespace tetris
         renderer.prev_frame = curr_frame;
     }
 
-    void hide_cursor() {
+    void hide_cursor()
+    {
         std::cout << "\x1b[?25l" << std::flush;
     }
 
-    void show_cursor() {
+    void show_cursor()
+    {
         std::cout << "\x1b[?25h" << std::flush;
     }
 } // namespace tetris
