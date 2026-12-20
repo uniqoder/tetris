@@ -5,7 +5,7 @@
 #include <iostream>
 
 #define MIN_ROWS 32
-#define MIN_COLUMNS 80
+#define MIN_COLUMNS 100
 #define MAX_SCALE 3
 
 tetris::Size take_terminal_size();
@@ -42,6 +42,8 @@ int main()
         auto action = tetris::get_input();
         if (tetris::handle_input(game, action))
             renderer.rerender = true;
+        if (action == tetris::InputAction::CycleTheme)
+            tetris::cycle_theme(renderer);
 
         if (game.state == tetris::GameState::Running)
             tetris::update_game(game);

@@ -9,6 +9,7 @@ A terminal-based Tetris game written in C++.
 - Keyboard controls for moving, rotating, speeding up, and dropping pieces
 - Score and cleared-line tracking
 - Pause, restart, and quit options
+- Inset, seamless, and ASCII block themes
 
 ## Controls
 
@@ -24,6 +25,7 @@ A terminal-based Tetris game written in C++.
 | Quit | `X` |
 | Scale Up | `+` |
 | Scale Down | `-` |
+| Cycle block theme | `T` |
 
 ## Build
 

@@ -69,6 +69,28 @@ namespace tetris
         }
     }
 
+    const char *get_block_glyph(RenderTheme theme, int col, int row, int cell_width)
+    {
+        switch (theme)
+        {
+        case RenderTheme::Seamless:
+            return "█";
+        case RenderTheme::Ascii:
+            if (col == 0)
+                return "[";
+            if (col == cell_width - 1)
+                return "]";
+            return "=";
+        case RenderTheme::Inset:
+        default:
+            if (col == cell_width - 1)
+                return "▉";
+            if (row == 0)
+                return "▇";
+            return "█";
+        }
+    }
+
     // Helper: defined in game.cpp
     void drop_piece(const Board &board, Piece &piece);
 
@@ -142,14 +164,15 @@ namespace tetris
             draw_text(frame, size, board_right + 4, row, title[row]);
     }
 
-    void draw_next_piece(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+    void draw_next_piece(std::vector<std::string> &frame, Size size, const Game &game,
+                         int board_right, RenderTheme theme)
     {
         constexpr int preview_scale = 2;
         constexpr int preview_top = 6;
         constexpr int piece_top = 9;
         const int preview_left = board_right + 6;
         const int preview_width = 2 * preview_scale * PIECE_SIZE;
-        const int preview_right = preview_left + preview_width + 2;
+        const int preview_right = preview_left + preview_width + 7;
         const int preview_bottom = piece_top + preview_scale * PIECE_SIZE - 1;
         const bool uses_four_cell_pivot =
             game.next_piece.type == PieceType::I || game.next_piece.type == PieceType::O;
@@ -168,7 +191,8 @@ namespace tetris
         for (int row = preview_top + 1; row < preview_bottom; ++row)
             set_frame_cell(frame, size, preview_right, row, "│");
 
-        draw_text(frame, size, board_right + 10, preview_top + 1, "NEXT:");
+        const int text_right = board_right + (preview_right - preview_left) / 2 + 2;
+        draw_text(frame, size, text_right, preview_top + 1, "NEXT");
 
         for (int row = 0; row < preview_scale * PIECE_SIZE; ++row)
         {
@@ -185,13 +209,34 @@ namespace tetris
                 const int shape_row = piece_row / preview_scale;
                 const int shape_col = piece_col_position / (2 * preview_scale);
                 if (game.next_piece.shape[shape_row][shape_col] == 1)
+                {
+                    const char *block_glyph = get_block_glyph(
+                        theme,
+                        piece_col_position % (2 * preview_scale),
+                        piece_row % preview_scale, 2 * preview_scale);
                     set_frame_cell(frame, size, preview_left + col, piece_top + row,
-                                   get_block_color(game.next_piece.type) + "█" + COLOR_RESET);
+                                   get_block_color(game.next_piece.type) + block_glyph + COLOR_RESET);
+                }
             }
         }
     }
 
-    void draw_controls(std::vector<std::string> &frame, Size size, int board_right)
+    const char *get_theme_name(RenderTheme theme)
+    {
+        switch (theme)
+        {
+        case RenderTheme::Seamless:
+            return "SEAMLESS";
+        case RenderTheme::Ascii:
+            return "ASCII";
+        case RenderTheme::Inset:
+        default:
+            return "INSET";
+        }
+    }
+
+    void draw_controls(std::vector<std::string> &frame, Size size, int board_right,
+                       RenderTheme theme)
     {
         draw_text(frame, size, board_right + 32, 7, "CONTROLS:");
         draw_text(frame, size, board_right + 34, 8, "Left/Right:        A/D");
@@ -202,6 +247,7 @@ namespace tetris
         draw_text(frame, size, board_right + 34, 13, "Scale:             +/-");
         draw_text(frame, size, board_right + 34, 14, "Restart:             R");
         draw_text(frame, size, board_right + 34, 15, "Quit:                X");
+        draw_text(frame, size, board_right + 34, 16, "Theme:               T");
     }
 
     void draw_stats(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
@@ -211,7 +257,8 @@ namespace tetris
         draw_text(frame, size, board_right + 6, 26, "Lines Cleared:       " + std::to_string(game.lines_cleared));
     }
 
-    void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game, int scale, int board_right, int board_bottom)
+    void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game,
+                             int scale, int board_right, int board_bottom, RenderTheme theme)
     {
         Piece falling{};
         Piece ghost{};
@@ -229,20 +276,30 @@ namespace tetris
                 int board_row = (row - 1) / scale;
                 int board_col = (col - 1) / (2 * scale);
                 size_t board_index = size_t(board_row) * game.board.width + board_col;
+                std::string block_color;
 
                 if (is_piece_at(falling, board_col, board_row))
-                    set_frame_cell(frame, size, col, row, get_block_color(falling.type) + "█" + COLOR_RESET);
+                    block_color = get_block_color(falling.type);
                 else if (is_piece_at(ghost, board_col, board_row))
-                    set_frame_cell(frame, size, col, row, COLOR_BRIGHT_BLACK + std::string("█") + COLOR_RESET);
+                    block_color = COLOR_BRIGHT_BLACK;
                 else if (board_index < game.board.cells.size() && game.board.cells[board_index].is_filled)
-                    set_frame_cell(frame, size, col, row, get_block_color(game.board.cells[board_index].type) + "█" + COLOR_RESET);
+                    block_color = get_block_color(game.board.cells[board_index].type);
+
+                if (!block_color.empty())
+                {
+                    const char *block_glyph = get_block_glyph(
+                        theme,
+                        (col - 1) % (2 * scale), (row - 1) % scale, 2 * scale);
+                    set_frame_cell(frame, size, col, row,
+                                   block_color + block_glyph + COLOR_RESET);
+                }
                 else
                     set_frame_cell(frame, size, col, row, col % 2 == 0 ? "." : " ");
             }
         }
     }
 
-    std::vector<std::string> construct_frame(Size size, const Game &game)
+    std::vector<std::string> construct_frame(Size size, const Game &game, RenderTheme theme)
     {
         const int scale = game.scale;
         const int board_width = game.board.width;
@@ -263,17 +320,17 @@ namespace tetris
         draw_board_border(frame, size, board_right, board_bottom);
         draw_game_status(frame, size, game, board_right, board_bottom);
         draw_title(frame, size, board_right);
-        draw_next_piece(frame, size, game, board_right);
-        draw_controls(frame, size, board_right);
+        draw_next_piece(frame, size, game, board_right, theme);
+        draw_controls(frame, size, board_right, theme);
         draw_stats(frame, size, game, board_right);
-        draw_board_contents(frame, size, game, scale, board_right, board_bottom);
+        draw_board_contents(frame, size, game, scale, board_right, board_bottom, theme);
 
         return frame;
     }
 
     void render(Renderer &renderer, const Game &game)
     {
-        std::vector<std::string> curr_frame = construct_frame(renderer.size, game);
+        std::vector<std::string> curr_frame = construct_frame(renderer.size, game, renderer.theme);
 
         // Render frame where changed
         if (renderer.rerender)
@@ -305,6 +362,25 @@ namespace tetris
 
         // Save the current frame
         renderer.prev_frame = curr_frame;
+    }
+
+    void cycle_theme(Renderer &renderer)
+    {
+        switch (renderer.theme)
+        {
+        case RenderTheme::Inset:
+            renderer.theme = RenderTheme::Seamless;
+            break;
+        case RenderTheme::Seamless:
+            renderer.theme = RenderTheme::Ascii;
+            break;
+        case RenderTheme::Ascii:
+        default:
+            renderer.theme = RenderTheme::Inset;
+            break;
+        }
+
+        renderer.rerender = true;
     }
 
     void hide_cursor()
