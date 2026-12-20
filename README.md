@@ -8,6 +8,7 @@ A terminal-based Tetris game written in C++.
 - Classic Tetris-style gameplay in the terminal
 - Keyboard controls for moving, rotating, speeding up, and dropping pieces
 - Score and cleared-line tracking
+- Adjustable falling speed
 - Pause, restart, and quit options
 - Inset, seamless, and ASCII block themes
 
@@ -18,8 +19,10 @@ A terminal-based Tetris game written in C++.
 | Move Left | `A` |
 | Move Right | `D` |
 | Rotate | `W` |
-| Speed Up | `S` |
+| Soft Drop | `S` |
 | Hard Drop | `Space` |
+| Decrease speed | `[` |
+| Increase speed | `]` |
 | Pause / Unpause | `P` |
 | Restart | `R` |
 | Quit | `X` |

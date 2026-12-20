@@ -33,6 +33,7 @@ namespace tetris
         int score = 0;
         int lines_cleared = 0;
         std::chrono::duration<double> gravity_elapsed;
+        std::chrono::duration<double> gravity_interval{0.25};
 
         GameState state = GameState::Uninitialized;
 

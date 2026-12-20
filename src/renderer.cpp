@@ -3,8 +3,10 @@
 #include "tetris/game.hpp"
 
 #include <Windows.h>
-#include <string>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
+#include <string>
 
 #define COLOR_RED "\033[31m"
 #define COLOR_GREEN "\033[32m"
@@ -239,22 +241,28 @@ namespace tetris
                        RenderTheme theme)
     {
         draw_text(frame, size, board_right + 32, 7, "CONTROLS:");
-        draw_text(frame, size, board_right + 34, 8, "Left/Right:        A/D");
+        draw_text(frame, size, board_right + 34, 8, "Left/Right:      A / D");
         draw_text(frame, size, board_right + 34, 9, "Rotate:              W");
-        draw_text(frame, size, board_right + 34, 10, "Speed Up:            S");
+        draw_text(frame, size, board_right + 34, 10, "Soft Drop:           S");
         draw_text(frame, size, board_right + 34, 11, "Drop:            SPACE");
         draw_text(frame, size, board_right + 34, 12, "Pause/Unpause:       P");
-        draw_text(frame, size, board_right + 34, 13, "Scale:             +/-");
+        draw_text(frame, size, board_right + 34, 13, "Scale:           + / -");
         draw_text(frame, size, board_right + 34, 14, "Restart:             R");
         draw_text(frame, size, board_right + 34, 15, "Quit:                X");
         draw_text(frame, size, board_right + 34, 16, "Theme:               T");
+        draw_text(frame, size, board_right + 34, 17, "Speed:           [ / ]");
     }
 
     void draw_stats(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
     {
+        std::ostringstream speed_interval;
+        speed_interval << std::fixed << std::setprecision(2)
+                       << game.gravity_interval.count() << "s/row";
+
         draw_text(frame, size, board_right + 4, 24, "STATS:");
         draw_text(frame, size, board_right + 6, 25, "Score:               " + std::to_string(game.score));
         draw_text(frame, size, board_right + 6, 26, "Lines Cleared:       " + std::to_string(game.lines_cleared));
+        draw_text(frame, size, board_right + 6, 27, "Speed:               " + speed_interval.str());
     }
 
     void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game,

@@ -46,6 +46,10 @@ namespace tetris
             return InputAction::ScaleDown;
         case 't':
             return InputAction::CycleTheme;
+        case '[':
+            return InputAction::GravitySlower;
+        case ']':
+            return InputAction::GravityFaster;
         default:
             return InputAction::None;
         }

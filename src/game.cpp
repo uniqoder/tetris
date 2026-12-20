@@ -2,13 +2,16 @@
 #include "tetris/piece.hpp"
 #include "tetris/board.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 
 namespace tetris
 {
     auto previous_frame = std::chrono::steady_clock::now();
-    constexpr std::chrono::duration<double> gravity_interval{0.25};
+    constexpr std::chrono::duration<double> gravity_step{0.05};
+    constexpr std::chrono::duration<double> min_gravity_interval{0.05};
+    constexpr std::chrono::duration<double> max_gravity_interval{1.0};
 
     int get_score(int total_lines_cleared, int lines);
 
@@ -100,6 +103,14 @@ namespace tetris
                 game.curr_piece.y++;
             }
             break;
+        case InputAction::GravityFaster:
+            game.gravity_interval = std::max(
+                min_gravity_interval, game.gravity_interval - gravity_step);
+            break;
+        case InputAction::GravitySlower:
+            game.gravity_interval = std::min(
+                max_gravity_interval, game.gravity_interval + gravity_step);
+            break;
         case InputAction::Drop: {
             if (game.state != GameState::Running)
                 break;
@@ -157,7 +168,7 @@ namespace tetris
         previous_frame = curr_frame;
 
         game.gravity_elapsed += elapsed;
-        if (game.gravity_elapsed < gravity_interval)
+        if (game.gravity_elapsed < game.gravity_interval)
             return;
 
         game.gravity_elapsed = std::chrono::duration<double>::zero();

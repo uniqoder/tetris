@@ -15,7 +15,9 @@ namespace tetris
         Restart,
         ScaleUp,
         ScaleDown,
-        CycleTheme
+        CycleTheme,
+        GravityFaster,
+        GravitySlower
     };
 
     InputAction get_input();
