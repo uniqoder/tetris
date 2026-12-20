@@ -125,14 +125,15 @@ namespace tetris
         }
     }
 
-    void draw_board_border(std::vector<std::string> &frame, Size size, int board_right, int board_bottom)
+    void draw_board_border(std::vector<std::string> &frame, Size size,
+                           int board_left, int board_right, int board_bottom)
     {
-        set_frame_cell(frame, size, 0, 0, "╭");
+        set_frame_cell(frame, size, board_left, 0, "╭");
         set_frame_cell(frame, size, board_right + 1, 0, "╮");
-        set_frame_cell(frame, size, 0, board_bottom, "╰");
+        set_frame_cell(frame, size, board_left, board_bottom, "╰");
         set_frame_cell(frame, size, board_right + 1, board_bottom, "╯");
 
-        for (int col = 1; col <= board_right; ++col)
+        for (int col = board_left + 1; col <= board_right; ++col)
         {
             set_frame_cell(frame, size, col, 0, "─");
             set_frame_cell(frame, size, col, board_bottom, "─");
@@ -140,20 +141,65 @@ namespace tetris
 
         for (int row = 1; row < board_bottom; ++row)
         {
-            set_frame_cell(frame, size, 0, row, "│");
+            set_frame_cell(frame, size, board_left, row, "│");
             set_frame_cell(frame, size, board_right + 1, row, "│");
         }
     }
 
-    void draw_game_status(std::vector<std::string> &frame, Size size, const Game &game, int board_right, int board_bottom)
+    void draw_box(std::vector<std::string> &frame, Size size,
+                  int left, int top, int right, int bottom)
     {
-        if (game.state == GameState::GameOver)
-            draw_text(frame, size, board_right + 4, board_bottom - 3, "GAMEOVER!");
-        else if (game.state == GameState::Paused)
-            draw_text(frame, size, board_right + 4, board_bottom - 3, "PAUSED!");
+        set_frame_cell(frame, size, left, top, "╭");
+        set_frame_cell(frame, size, right, top, "╮");
+        set_frame_cell(frame, size, left, bottom, "╰");
+        set_frame_cell(frame, size, right, bottom, "╯");
+
+        for (int col = left + 1; col < right; ++col)
+        {
+            set_frame_cell(frame, size, col, top, "─");
+            set_frame_cell(frame, size, col, bottom, "─");
+        }
+
+        for (int row = top + 1; row < bottom; ++row)
+        {
+            set_frame_cell(frame, size, left, row, "│");
+            set_frame_cell(frame, size, right, row, "│");
+        }
     }
 
-    void draw_title(std::vector<std::string> &frame, Size size, int board_right)
+    void draw_game_status(std::vector<std::string> &frame, Size size,
+                          const Game &game, int board_left, int board_right,
+                          int board_bottom)
+    {
+        std::string message;
+        if (game.state == GameState::GameOver)
+            message = "GAME OVER";
+        else if (game.state == GameState::Paused)
+            message = "PAUSED";
+        else
+            return;
+
+        const int sign_width = int(message.size()) + 4;
+        const int sign_height = 3;
+        const int board_inner_width = board_right - board_left;
+        const int board_inner_height = board_bottom - 1;
+        const int sign_left =
+            board_left + 1 + (board_inner_width - sign_width) / 2;
+        const int sign_top =
+            1 + (board_inner_height - sign_height) / 2;
+        const int sign_right = sign_left + sign_width - 1;
+        const int sign_bottom = sign_top + sign_height - 1;
+
+        for (int row = sign_top; row <= sign_bottom; ++row)
+            for (int col = sign_left; col <= sign_right; ++col)
+                set_frame_cell(frame, size, col, row, " ");
+
+        draw_box(frame, size, sign_left, sign_top, sign_right, sign_bottom);
+        draw_text(frame, size, sign_left + 2, sign_top + 1, message);
+    }
+
+    void draw_title(std::vector<std::string> &frame, Size size,
+                    int panel_left, int panel_right)
     {
         const std::string title[] = {
             " _____    _        _     ",
@@ -162,39 +208,32 @@ namespace tetris
             "  | |  __/ |_| |  | \\__ \\",
             "  |_|\\___|\\__|_|  |_|___/"};
 
-        for (int row = 0; row < int(std::size(title)); ++row)
-            draw_text(frame, size, board_right + 4, row, title[row]);
+        for (int row = 0; row < 5; ++row)
+        {
+            const int title_left =
+                panel_left + 1 + (panel_right - panel_left - 1 - int(title[row].size())) / 2;
+            draw_text(frame, size, title_left, row, title[row]);
+        }
     }
 
     void draw_next_piece(std::vector<std::string> &frame, Size size, const Game &game,
-                         int board_right, RenderTheme theme)
+                         int panel_left, RenderTheme theme)
     {
         constexpr int preview_scale = 2;
         constexpr int preview_top = 6;
-        constexpr int piece_top = 9;
-        const int preview_left = board_right + 6;
-        const int preview_width = 2 * preview_scale * PIECE_SIZE;
-        const int preview_right = preview_left + preview_width + 7;
-        const int preview_bottom = piece_top + preview_scale * PIECE_SIZE - 1;
+        constexpr int preview_bottom = 17;
+        constexpr int piece_top = 8;
+        constexpr int preview_width = 2 * preview_scale * PIECE_SIZE;
+        const int preview_right = panel_left + 23;
+        const int preview_left =
+            panel_left + 1 + (preview_right - panel_left - 1 - preview_width) / 2;
         const bool uses_four_cell_pivot =
             game.next_piece.type == PieceType::I || game.next_piece.type == PieceType::O;
         const int preview_row_offset = uses_four_cell_pivot ? 0 : preview_scale / 2;
         const int preview_col_offset = uses_four_cell_pivot ? 0 : preview_scale;
 
-        set_frame_cell(frame, size, preview_right, preview_top, "╮");
-        set_frame_cell(frame, size, preview_right, preview_bottom, "╯");
-        for (int col = board_right + 1; col < preview_right; ++col)
-        {
-            set_frame_cell(frame, size, col, preview_top, "─");
-            set_frame_cell(frame, size, col, preview_bottom, "─");
-        }
-        set_frame_cell(frame, size, board_right + 1, preview_top, "├");
-        set_frame_cell(frame, size, board_right + 1, preview_bottom, "├");
-        for (int row = preview_top + 1; row < preview_bottom; ++row)
-            set_frame_cell(frame, size, preview_right, row, "│");
-
-        const int text_right = board_right + (preview_right - preview_left) / 2 + 2;
-        draw_text(frame, size, text_right, preview_top + 1, "NEXT");
+        draw_box(frame, size, panel_left, preview_top, preview_right, preview_bottom);
+        draw_text(frame, size, panel_left + 2, preview_top, "NEXT");
 
         for (int row = 0; row < preview_scale * PIECE_SIZE; ++row)
         {
@@ -237,36 +276,46 @@ namespace tetris
         }
     }
 
-    void draw_controls(std::vector<std::string> &frame, Size size, int board_right,
-                       RenderTheme theme)
+    void draw_controls(std::vector<std::string> &frame, Size size, int panel_left)
     {
-        draw_text(frame, size, board_right + 32, 7, "CONTROLS:");
-        draw_text(frame, size, board_right + 34, 8, "Left/Right:      A / D");
-        draw_text(frame, size, board_right + 34, 9, "Rotate:              W");
-        draw_text(frame, size, board_right + 34, 10, "Soft Drop:           S");
-        draw_text(frame, size, board_right + 34, 11, "Drop:            SPACE");
-        draw_text(frame, size, board_right + 34, 12, "Pause/Unpause:       P");
-        draw_text(frame, size, board_right + 34, 13, "Scale:           + / -");
-        draw_text(frame, size, board_right + 34, 14, "Restart:             R");
-        draw_text(frame, size, board_right + 34, 15, "Quit:                X");
-        draw_text(frame, size, board_right + 34, 16, "Theme:               T");
-        draw_text(frame, size, board_right + 34, 17, "Speed:           [ / ]");
+        const int panel_right = int(size.width) - 2;
+        const int movement_right = panel_left + 27;
+        const int options_left = panel_left + 30;
+        draw_box(frame, size, panel_left, 19, movement_right, 29);
+        draw_box(frame, size, options_left, 19, panel_right, 29);
+        draw_text(frame, size, panel_left + 2, 19, "MOVEMENT");
+        draw_text(frame, size, options_left + 2, 19, "OPTIONS");
+        draw_text(frame, size, panel_left + 2, 21, "Move: A / D");
+        draw_text(frame, size, panel_left + 2, 22, "Rotate: W");
+        draw_text(frame, size, panel_left + 2, 23, "Soft drop: S");
+        draw_text(frame, size, panel_left + 2, 24, "Hard drop: SPACE");
+        draw_text(frame, size, panel_left + 2, 25, "Pause: P");
+        draw_text(frame, size, panel_left + 2, 26, "Restart: R");
+        draw_text(frame, size, panel_left + 2, 27, "Quit: X");
+        draw_text(frame, size, options_left + 2, 21, "Theme: T");
+        draw_text(frame, size, options_left + 2, 22, "Scale: + / -");
+        draw_text(frame, size, options_left + 2, 23, "Speed: [ / ]");
     }
 
-    void draw_stats(std::vector<std::string> &frame, Size size, const Game &game, int board_right)
+    void draw_stats(std::vector<std::string> &frame, Size size, const Game &game,
+                    int panel_left, int panel_right, RenderTheme theme)
     {
         std::ostringstream speed_interval;
         speed_interval << std::fixed << std::setprecision(2)
                        << game.gravity_interval.count() << "s/row";
 
-        draw_text(frame, size, board_right + 4, 24, "STATS:");
-        draw_text(frame, size, board_right + 6, 25, "Score:               " + std::to_string(game.score));
-        draw_text(frame, size, board_right + 6, 26, "Lines Cleared:       " + std::to_string(game.lines_cleared));
-        draw_text(frame, size, board_right + 6, 27, "Speed:               " + speed_interval.str());
+        const int stats_left = panel_left + 26;
+        draw_box(frame, size, stats_left, 6, panel_right, 17);
+        draw_text(frame, size, stats_left + 2, 6, "STATS");
+        draw_text(frame, size, stats_left + 2, 8, "Score: " + std::to_string(game.score));
+        draw_text(frame, size, stats_left + 2, 10, "Lines: " + std::to_string(game.lines_cleared));
+        draw_text(frame, size, stats_left + 2, 12, "Speed: " + speed_interval.str());
+        draw_text(frame, size, stats_left + 2, 14, "Theme: " + std::string(get_theme_name(theme)));
     }
 
     void draw_board_contents(std::vector<std::string> &frame, Size size, const Game &game,
-                             int scale, int board_right, int board_bottom, RenderTheme theme)
+                             int scale, int board_left, int board_right,
+                             int board_bottom, RenderTheme theme)
     {
         Piece falling{};
         Piece ghost{};
@@ -279,10 +328,10 @@ namespace tetris
 
         for (int row = 1; row < board_bottom; ++row)
         {
-            for (int col = 1; col <= board_right; ++col)
+            for (int col = board_left + 1; col <= board_right; ++col)
             {
                 int board_row = (row - 1) / scale;
-                int board_col = (col - 1) / (2 * scale);
+                int board_col = (col - board_left - 1) / (2 * scale);
                 size_t board_index = size_t(board_row) * game.board.width + board_col;
                 std::string block_color;
 
@@ -296,8 +345,8 @@ namespace tetris
                 if (!block_color.empty())
                 {
                     const char *block_glyph = get_block_glyph(
-                        theme,
-                        (col - 1) % (2 * scale), (row - 1) % scale, 2 * scale);
+                        theme, (col - board_left - 1) % (2 * scale),
+                        (row - 1) % scale, 2 * scale);
                     set_frame_cell(frame, size, col, row,
                                    block_color + block_glyph + COLOR_RESET);
                 }
@@ -312,8 +361,11 @@ namespace tetris
         const int scale = game.scale;
         const int board_width = game.board.width;
         const int board_height = game.board.height;
-        const int board_right = 2 * scale * board_width;
+        const int board_left = 1;
+        const int board_right = board_left + 2 * scale * board_width;
         const int board_bottom = scale * board_height + 1;
+        const int panel_left = board_right + 4;
+        const int panel_right = int(size.width) - 2;
 
         std::vector<std::string> frame;
         frame.reserve(size_t(size.height) * (size.width + 1));
@@ -325,13 +377,14 @@ namespace tetris
                 frame.emplace_back("\n");
         }
 
-        draw_board_border(frame, size, board_right, board_bottom);
-        draw_game_status(frame, size, game, board_right, board_bottom);
-        draw_title(frame, size, board_right);
-        draw_next_piece(frame, size, game, board_right, theme);
-        draw_controls(frame, size, board_right, theme);
-        draw_stats(frame, size, game, board_right);
-        draw_board_contents(frame, size, game, scale, board_right, board_bottom, theme);
+        draw_board_border(frame, size, board_left, board_right, board_bottom);
+        draw_title(frame, size, panel_left, panel_right);
+        draw_next_piece(frame, size, game, panel_left, theme);
+        draw_stats(frame, size, game, panel_left, panel_right, theme);
+        draw_controls(frame, size, panel_left);
+        draw_board_contents(frame, size, game, scale, board_left, board_right,
+                            board_bottom, theme);
+        draw_game_status(frame, size, game, board_left, board_right, board_bottom);
 
         return frame;
     }
