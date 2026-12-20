@@ -31,6 +31,15 @@ A terminal-based Tetris game written in C++.
 | Cycle block theme | `T` |
 
 ## Build
+### Run from Releases
+
+You can get a pre-built binary from [releases](https://github.com/uniqoder/tetris/releases), or run it directly using a single command.
+
+```Powershell
+irm https://raw.githubusercontent.com/uniqoder/tetris/main/install.ps1 | iex
+```
+
+### Build from Source
 
 This project uses CMake.
 
