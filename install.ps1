@@ -4,11 +4,24 @@ $downloadUrl = "https://github.com/uniqoder/tetris/releases/download/v1.0.0/tetr
 $installDir = Join-Path $env:LOCALAPPDATA "Tetris"
 $exePath = Join-Path $installDir "tetris.exe"
 
-Write-Host "Downloading Tetris..." -ForegroundColor Cyan
+try {
+    Write-Host "`nDownloading Tetris..." -ForegroundColor Cyan
 
-New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-Invoke-WebRequest -Uri $downloadUrl -OutFile $exePath
+    New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+    Invoke-WebRequest -Uri $downloadUrl -OutFile $exePath
 
-Write-Host "Launching Tetris..." -ForegroundColor Green
+    if (!(Test-Path $exePath) -or (Get-Item $exePath).Length -eq 0) {
+        throw "Download failed or the executable is empty."
+    }
 
-Start-Process -FilePath $exePath -Wait
+    Write-Host "Starting Tetris...`n" -ForegroundColor Green
+
+    & $exePath
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "`nTetris exited with code $LASTEXITCODE" -ForegroundColor Red
+    }
+}
+catch {
+    Write-Host "`nError: $_" -ForegroundColor Red
+}
