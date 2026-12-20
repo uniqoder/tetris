@@ -71,6 +71,14 @@ namespace tetris
     }
 
     bool handle_input(Game &game, InputAction action) {
+        if (game.state != GameState::Running &&
+            (action == InputAction::MoveLeft ||
+             action == InputAction::MoveRight ||
+             action == InputAction::Rotate ||
+             action == InputAction::SpeedUp ||
+             action == InputAction::Drop))
+            return false;
+
         Piece next;
 
         switch (action)
@@ -112,8 +120,6 @@ namespace tetris
                 max_gravity_interval, game.gravity_interval + gravity_step);
             break;
         case InputAction::Drop: {
-            if (game.state != GameState::Running)
-                break;
             drop_piece(game.board, game.curr_piece);
             game.gravity_elapsed = std::chrono::duration<double>::zero();
             lock_piece(game);
