@@ -20,12 +20,6 @@
 
 namespace tetris
 {
-    // Helper
-    void gotoxy(int x, int y)
-    {
-        std::cout << ("\033[" + std::to_string(y + 1) + ";" + std::to_string(x + 1) + "H");
-    }
-
     Size get_terminal_size()
     {
         CONSOLE_SCREEN_BUFFER_INFO info;
@@ -406,6 +400,8 @@ namespace tetris
             return;
         }
 
+        // Render only changed cells
+        std::string frame_str;
         for (int row = 0; row < renderer.size.height; row++)
         {
             for (int col = 0; col < renderer.size.width; col++)
@@ -413,13 +409,12 @@ namespace tetris
                 int r_idx = row * (renderer.size.width + 1) + col;
                 if (curr_frame[r_idx] != renderer.prev_frame[r_idx])
                 {
-                    gotoxy(col, row);
-                    std::cout << curr_frame[r_idx];
+                    frame_str += ("\033[" + std::to_string(row + 1) + ";" + std::to_string(col + 1) + "H") + curr_frame[r_idx];
                 }
             }
         }
 
-        std::flush(std::cout);
+        std::cout << frame_str << std::flush;
 
         // Save the current frame
         renderer.prev_frame = curr_frame;
